@@ -17,3 +17,9 @@ Timestamp,Modulo,Mensaje
 2025-12-06 20:56:29,SUPERVISOR,Error Crítico #1: Fallo obteniendo precio real.
 2025-12-06 20:56:44,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
 2025-12-06 20:56:44,SUPERVISOR,Error Crítico #2: Fallo obteniendo precio real.
+2025-12-08 17:21:14,SUPERVISOR,"Error #1: 6 columns passed, passed data had 12 columns"
+2025-12-08 17:21:20,SUPERVISOR,"Error #2: 6 columns passed, passed data had 12 columns"
+2025-12-08 17:21:26,SUPERVISOR,"Error #3: 6 columns passed, passed data had 12 columns"
+2025-12-08 17:21:32,SUPERVISOR,"Error #4: 6 columns passed, passed data had 12 columns"
+2025-12-08 17:21:38,SUPERVISOR,"Error #5: 6 columns passed, passed data had 12 columns"
+2025-12-08 17:21:45,SUPERVISOR,"Error #6: 6 columns passed, passed data had 12 columns"
