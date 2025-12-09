@@ -8,317 +8,249 @@ import sys
 # ==========================================
 current_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.abspath(os.path.join(current_dir, '..'))
+
 if project_root not in sys.path:
     sys.path.append(project_root)
 
-try:
-    from config.config import Config
-except ImportError:
-    class Config:
-        BASE_DIR = project_root
-        LOG_PATH = os.path.join(project_root, 'logs')
-
 # ==========================================
-# 1. MODULO DE ANALISIS (PRECISION LAB)
+# 1. LABORATORIO DE PRECISIÓN (UPDATED v2)
 # ==========================================
-class PrecisionLab:
-    def __init__(self):
-        pass
+class PrecisionLabPro:
+    """Herramientas de cálculo avanzado para Sniper Pro"""
+    
+    def calcular_ema(self, df, period=200):
+        return df['close'].ewm(span=period, adjust=False).mean()
 
-    def evaluar_dinamica(self, serie, periodo=3):
-        if len(serie) < periodo + 1: return 'NEUTRAL'
-        recientes = serie.iloc[-periodo:]
-        delta = recientes.iloc[-1] - recientes.iloc[0]
-        velocidad = delta / periodo
-        
-        if velocidad > 2.0: return 'ALCISTA_FUERTE'
-        elif velocidad > 0: return 'ALCISTA_DEBIL'
-        elif velocidad < -2.0: return 'BAJISTA_FUERTE'
-        elif velocidad < 0: return 'BAJISTA_DEBIL'
-        return 'PLANO'
+    def calcular_rsi(self, df, period=14):
+        delta = df['close'].diff()
+        gain = (delta.where(delta > 0, 0)).ewm(alpha=1/period, adjust=False).mean()
+        loss = (-delta.where(delta < 0, 0)).ewm(alpha=1/period, adjust=False).mean()
+        rs = gain / loss
+        return 100 - (100 / (1 + rs))
+
+    def calcular_vwap(self, df):
+        """VWAP Simplificado para Backtesting (Acumulado por bloques)"""
+        df = df.copy()
+        df['tp'] = (df['high'] + df['low'] + df['close']) / 3
+        df['vol_tp'] = df['tp'] * df['volume']
+        # En backtest simple, usamos VWAP rolling de 1 día (288 velas de 5m) aprox
+        # o acumulado simple si son archivos cortos. Usaremos Rolling 1D para simular sesión.
+        df['vwap'] = df['vol_tp'].rolling(window=288).sum() / df['volume'].rolling(window=288).sum()
+        return df['vwap']
 
     def detectar_zonas_macro(self, df_macro):
         zones = []
         df = df_macro.copy()
         for i in range(2, len(df) - 2):
-            if df.iloc[i]['close'] < df.iloc[i]['open']: # Bullish OB
+            # BULLISH OB
+            if df.iloc[i]['close'] < df.iloc[i]['open']: 
                 if df.iloc[i+1]['close'] > df.iloc[i]['high']: 
-                    zones.append({
-                        'type': 'DEMANDA', 
-                        'start_ts': df.iloc[i+1]['ts'],
-                        'top': df.iloc[i]['high'],
-                        'bottom': df.iloc[i]['low']
-                    })
-            elif df.iloc[i]['close'] > df.iloc[i]['open']: # Bearish OB
+                    zones.append({'type': 'DEMANDA', 'start_ts': df.iloc[i+1]['ts'], 'top': df.iloc[i]['high'], 'bottom': df.iloc[i]['low']})
+            # BEARISH OB
+            elif df.iloc[i]['close'] > df.iloc[i]['open']: 
                 if df.iloc[i+1]['close'] < df.iloc[i]['low']:
-                    zones.append({
-                        'type': 'OFERTA', 
-                        'start_ts': df.iloc[i+1]['ts'],
-                        'top': df.iloc[i]['high'],
-                        'bottom': df.iloc[i]['low']
-                    })
+                    zones.append({'type': 'OFERTA', 'start_ts': df.iloc[i+1]['ts'], 'top': df.iloc[i]['high'], 'bottom': df.iloc[i]['low']})
         return zones
 
-    def analizar_gatillo(self, df, idx):
-        if idx < 5: return None
-        rsi_window = df['RSI'].iloc[idx-5:idx+1]
-        dinamica_rsi = self.evaluar_dinamica(rsi_window, periodo=5)
-        rsi_valor = df.iloc[idx]['RSI']
+    def analizar_gatillo_pro(self, df_5m, idx, side, vwap_val):
+        """Gatillo de Alta Probabilidad: Precio + Volumen + VWAP"""
+        if idx < 20: return False
         
-        row = df.iloc[idx]
-        total_len = row['high'] - row['low']
-        rechazo_alcista, rechazo_bajista = False, False
+        row = df_5m.iloc[idx]
+        vol_avg = df_5m.iloc[idx-20:idx]['volume'].mean()
         
-        if total_len > 0:
-            body_top = max(row['open'], row['close'])
-            body_bottom = min(row['open'], row['close'])
-            if ((row['high'] - body_top) / total_len) > 0.4: rechazo_bajista = True
-            if ((body_bottom - row['low']) / total_len) > 0.4: rechazo_alcista = True
+        # 1. Filtro VWAP (Institucional)
+        # Long: Precio sobre VWAP | Short: Precio bajo VWAP
+        vwap_ok = (row['close'] > vwap_val) if side == 'LONG' else (row['close'] < vwap_val)
+        
+        # 2. Filtro Volumen (Combustible)
+        # Necesitamos volumen superior al promedio (1.2x) para confirmar ruptura/rebote
+        vol_ok = row['volume'] > (vol_avg * 1.2)
+        
+        # 3. Filtro Vela (Acción de Precio)
+        # Vela envolvente o de fuerza en la dirección correcta
+        candle_color = 'GREEN' if row['close'] > row['open'] else 'RED'
+        candle_ok = (side == 'LONG' and candle_color == 'GREEN') or \
+                    (side == 'SHORT' and candle_color == 'RED')
 
-        return {
-            'rsi_val': rsi_valor,
-            'rsi_dinamica': dinamica_rsi,
-            'rechazo_alcista': rechazo_alcista,
-            'rechazo_bajista': rechazo_bajista
-        }
+        return vwap_ok and vol_ok and candle_ok
 
 # ==========================================
-# 2. MOTOR DE EJECUCIÓN (SHOOTER V11 - HIGH STAKES)
+# 2. SIMULADOR SNIPER PRO
 # ==========================================
-class SniperShooterV11:
+class SniperProSimulator:
     def __init__(self, pair="AAVEUSDT"):
-        print("🔫 INICIANDO SHOOTER V11 (CALIBRACIÓN FINAL)...")
-        print("   -> Estrategia: Sniper Elite (1H Zona + 15m Gatillo + 5m Conf)")
-        print("   -> Riesgo por Operación: 5.0% (Alto Impacto)")
-        print("   -> Gestión: Interés Compuesto Activo")
-        
-        self.cfg = Config()
-        self.lab = PrecisionLab()
+        self.lab = PrecisionLabPro()
         self.pair = pair
+        # Rutas originales
+        self.data_dir = os.path.join(project_root, 'logs', 'data_lab')
+        self.logs_dir = os.path.join(project_root, 'logs')
         
-        self.data_dir = os.path.join(self.cfg.BASE_DIR, 'logs', 'data_lab')
-        if not os.path.exists(self.data_dir): self.data_dir = current_dir
-
-        # --- GESTIÓN DE CAPITAL ---
+        # ESTADO DE CUENTA
         self.balance = 1000.0
-        self.risk_per_trade = 0.05 # <--- CAMBIO A 5%
-        self.sl_pct = 0.05 # 5% SL Fijo
-        
-        # --- SALIDAS ESCALONADAS ---
-        self.tp_levels = [
-            {'dist': 0.06, 'qty': 0.30, 'move_sl': 'BE'},
-            {'dist': 0.09, 'qty': 0.40, 'move_sl': 'TP1'},
-            {'dist': 0.12, 'qty': 0.30, 'move_sl': 'NONE'}
-        ]
-        
+        self.risk_per_trade = 0.02 # 2% por trade
         self.historial_trades = []
 
     def cargar_datos(self):
         try:
+            # Usamos 1h como Macro y 5m como Ejecución
             f_1h = os.path.join(self.data_dir, f"history_{self.pair}_1h.csv")
-            f_15m = os.path.join(self.data_dir, f"history_{self.pair}_15m.csv")
             f_5m = os.path.join(self.data_dir, f"history_{self.pair}_5m.csv")
             
             dfs = {}
-            for n, f in [('1h', f_1h), ('15m', f_15m), ('5m', f_5m)]:
-                df = pd.read_csv(f)
-                for c in ['open','high','low','close','ts','RSI']:
-                    if c in df.columns: df[c] = pd.to_numeric(df[c], errors='coerce')
-                dfs[n] = df
+            # Cargar 1H
+            if os.path.exists(f_1h):
+                df1 = pd.read_csv(f_1h)
+                for c in ['open','high','low','close','ts']: df1[c] = pd.to_numeric(df1[c])
+                # Indicadores Macro
+                df1['EMA_200'] = self.lab.calcular_ema(df1, 200)
+                dfs['1h'] = df1
+            else:
+                print("❌ No data 1h"); return None
+
+            # Cargar 5M
+            if os.path.exists(f_5m):
+                df5 = pd.read_csv(f_5m)
+                for c in ['open','high','low','close','ts','volume']: df5[c] = pd.to_numeric(df5[c])
+                # Indicadores Micro
+                df5['VWAP'] = self.lab.calcular_vwap(df5)
+                df5['RSI'] = self.lab.calcular_rsi(df5)
+                dfs['5m'] = df5
+            else:
+                print("❌ No data 5m"); return None
+                
             return dfs
         except Exception as e:
-            print(f"❌ Error cargando datos: {e}")
-            return None
+            print(f"❌ Error loading data: {e}"); return None
 
-    def simular_trade_5m(self, entry_data, df_5m, start_idx):
-        side = entry_data['type']
-        entry_price = entry_data['entry']
+    def simular_operacion(self, df_5m, entry_idx, side, sl_price):
+        """Motor de ejecución (Shooter Logic simplificada para simulación)"""
+        entry_price = df_5m.iloc[entry_idx]['close']
         
-        # --- CÁLCULO DE POSICIÓN CON INTERÉS COMPUESTO ---
-        # Se usa self.balance actual, que crece con cada victoria
-        risk_amt = self.balance * self.risk_per_trade 
-        position_size_usd = risk_amt / self.sl_pct
+        # 1. Sizing
+        risk_amt = self.balance * self.risk_per_trade
+        dist_sl = abs(entry_price - sl_price)
+        qty_usd = risk_amt / (dist_sl / entry_price)
         
-        # Verificación de margen (opcional en simulación, vital en real)
-        # Si position_size > balance * leverage, ajustamos. Asumimos Leverage suficiente.
+        # Cap de apalancamiento x10
+        if qty_usd > self.balance * 10: qty_usd = self.balance * 10
         
-        remaining_size = position_size_usd
+        # 2. Targets (1:2 R:R)
+        tp_price = entry_price + (dist_sl * 2) if side == 'LONG' else entry_price - (dist_sl * 2)
         
-        sl_price = entry_price * (1 - self.sl_pct) if side == 'LONG' else entry_price * (1 + self.sl_pct)
-        tp_prices = []
-        for level in self.tp_levels:
-            p = entry_price * (1 + level['dist']) if side == 'LONG' else entry_price * (1 - level['dist'])
-            tp_prices.append(p)
+        # Loop de validación
+        for i in range(entry_idx + 1, len(df_5m)):
+            row = df_5m.iloc[i]
             
-        tp_hit_flags = [False, False, False]
-        realized_pnl = 0.0
-        exit_reason = "OPEN"
-        
-        current_idx = start_idx + 1
-        last_ts = df_5m.iloc[start_idx]['ts']
-        
-        while current_idx < len(df_5m):
-            row = df_5m.iloc[current_idx]
-            current_idx += 1
-            last_ts = row['ts']
-            
-            # SL Check
-            sl_hit = (side == 'LONG' and row['low'] <= sl_price) or \
+            # Check SL
+            hit_sl = (side == 'LONG' and row['low'] <= sl_price) or \
                      (side == 'SHORT' and row['high'] >= sl_price)
+            if hit_sl:
+                return -risk_amt, 'STOP_LOSS', row['ts']
             
-            if sl_hit:
-                if (side == 'LONG' and sl_price > entry_price) or (side == 'SHORT' and sl_price < entry_price):
-                    loss = remaining_size * (abs(sl_price - entry_price) / entry_price)
-                    exit_reason = "TRAILING_STOP"
-                else:
-                    loss = (remaining_size * (abs(sl_price - entry_price) / entry_price)) * -1
-                    exit_reason = "STOP_LOSS"
+            # Check TP
+            hit_tp = (side == 'LONG' and row['high'] >= tp_price) or \
+                     (side == 'SHORT' and row['low'] <= tp_price)
+            if hit_tp:
+                # Ganancia = Riesgo * 2 (Ratio 1:2)
+                return risk_amt * 2, 'TAKE_PROFIT', row['ts']
                 
-                realized_pnl += loss
-                break
+        return 0, 'OPEN_END', df_5m.iloc[-1]['ts']
 
-            # TP Check
-            for i in range(3):
-                if not tp_hit_flags[i]:
-                    # Solo checkear si el nivel anterior fue tocado (o es el primero)
-                    prev_hit = True if i == 0 else tp_hit_flags[i-1]
-                    if prev_hit:
-                        hit = (side == 'LONG' and row['high'] >= tp_prices[i]) or \
-                              (side == 'SHORT' and row['low'] <= tp_prices[i])
-                        if hit:
-                            qty_pct = self.tp_levels[i]['qty']
-                            # Si es el ultimo TP, cerramos lo que quede
-                            qty_usd = remaining_size if i == 2 else position_size_usd * qty_pct
-                            
-                            gain = qty_usd * self.tp_levels[i]['dist']
-                            realized_pnl += gain
-                            remaining_size -= qty_usd
-                            tp_hit_flags[i] = True
-                            
-                            # Mover SL
-                            move_rule = self.tp_levels[i]['move_sl']
-                            if move_rule == 'BE': sl_price = entry_price
-                            elif move_rule == 'TP1': sl_price = tp_prices[0]
-                            
-                            if i == 2: # Full TP
-                                exit_reason = "FULL_TP"
-                                return realized_pnl, exit_reason, last_ts
-
-        return realized_pnl, exit_reason, last_ts
-
-    def ejecutar_simulacion(self):
+    def ejecutar(self):
         dfs = self.cargar_datos()
         if not dfs: return
 
-        print("🔍 1. Mapeando Zonas Macro (1H)...")
+        print(f"🚀 INICIANDO SIMULACIÓN SNIPER PRO: {self.pair}")
+        print("   -> Lógica: Tendencia Macro + Zona OB + VWAP + Volumen")
+        
+        # 1. Pre-calcular Zonas Macro
         zonas = self.lab.detectar_zonas_macro(dfs['1h'])
+        
+        # Sincronización de Tiempos
         ts_5m = dfs['5m']['ts'].values
+        last_exit_ts = 0
         
-        print("🔬 2. Buscando Oportunidades de Alta Certeza...")
-        
-        last_trade_exit_ts = 0
-        
-        for i in range(50, len(dfs['15m'])):
-            ts_15m = dfs['15m'].loc[i, 'ts']
-            if ts_15m < last_trade_exit_ts: continue
+        # BUCLE PRINCIPAL (Iteramos sobre 5m para precisión)
+        # Empezamos con buffer para indicadores
+        for i in range(300, len(dfs['5m'])):
+            row_5m = dfs['5m'].iloc[i]
+            curr_ts = row_5m['ts']
+            
+            if curr_ts <= last_exit_ts: continue
 
-            # Zona
-            curr_low = dfs['15m'].loc[i, 'low']
-            curr_high = dfs['15m'].loc[i, 'high']
-            zona = None
+            # A. FILTRO MACRO (EMA 200 en 1H)
+            # Buscamos la vela de 1H correspondiente a este momento
+            # (Simplificación: buscamos por timestamp cercano)
+            idx_1h = np.searchsorted(dfs['1h']['ts'], curr_ts) - 1
+            if idx_1h < 0: continue
+            
+            row_1h = dfs['1h'].iloc[idx_1h]
+            ema_macro = row_1h['EMA_200']
+            trend_macro = 'ALCISTA' if row_1h['close'] > ema_macro else 'BAJISTA'
+
+            # B. ZONA (Estamos en OB?)
+            # Validamos si el precio ACTUAL de 5m está dentro de un OB detectado
+            zona_activa = None
             for z in zonas:
-                if z['start_ts'] < ts_15m:
-                    if z['type'] == 'DEMANDA' and curr_low <= z['top'] and curr_high >= z['bottom']:
-                        zona = z; break
-                    elif z['type'] == 'OFERTA' and curr_high >= z['bottom'] and curr_low <= z['top']:
-                        zona = z; break
-            if not zona: continue
-
-            # Gatillo 15m
-            analisis_15 = self.lab.analizar_gatillo(dfs['15m'], i)
-            if not analisis_15: continue
-            
-            potential_side = None
-            if zona['type'] == 'DEMANDA' and (analisis_15['rsi_val'] < 50 or analisis_15['rechazo_alcista']):
-                potential_side = 'LONG'
-            elif zona['type'] == 'OFERTA' and (analisis_15['rsi_val'] > 50 or analisis_15['rechazo_bajista']):
-                potential_side = 'SHORT'
-            if not potential_side: continue
-
-            # Refinamiento 5m
-            start_idx_5m = np.searchsorted(ts_5m, ts_15m)
-            if start_idx_5m >= len(dfs['5m']): continue
-            
-            entry_found = False
-            best_entry_idx = -1
-            limit_5m = min(start_idx_5m + 12, len(dfs['5m']))
-            
-            for j in range(start_idx_5m, limit_5m):
-                analisis_5 = self.lab.analizar_gatillo(dfs['5m'], j)
-                if not analisis_5: continue
+                if z['start_ts'] > curr_ts: break # Zona futura, no la vemos
+                if z['start_ts'] < (curr_ts - 86400000 * 5): continue # Zonas viejas (>5 dias) expiran
                 
-                valid_5m = False
-                if potential_side == 'LONG':
-                    if analisis_5['rechazo_alcista'] or (analisis_5['rsi_val'] < 45 and 'ALCISTA' in analisis_5['rsi_dinamica']):
-                        valid_5m = True
+                # Check precio
+                in_zone = False
+                if z['type'] == 'DEMANDA' and trend_macro == 'ALCISTA':
+                    if row_5m['low'] <= z['top'] and row_5m['high'] >= z['bottom']: in_zone = True
+                elif z['type'] == 'OFERTA' and trend_macro == 'BAJISTA':
+                    if row_5m['high'] >= z['bottom'] and row_5m['low'] <= z['top']: in_zone = True
+                
+                if in_zone: 
+                    zona_activa = z; break
+            
+            if not zona_activa: continue
+            
+            # C. GATILLO (VWAP + Volumen)
+            side_req = 'LONG' if zona_activa['type'] == 'DEMANDA' else 'SHORT'
+            vwap_val = row_5m['VWAP']
+            
+            es_gatillo = self.lab.analizar_gatillo_pro(dfs['5m'], i, side_req, vwap_val)
+            
+            if es_gatillo:
+                # D. EJECUCIÓN
+                # SL Técnico: Debajo de la zona o mínimo reciente
+                if side_req == 'LONG':
+                    sl_price = min(row_5m['low'], zona_activa['bottom']) * 0.998 # 0.2% holgura
                 else:
-                    if analisis_5['rechazo_bajista'] or (analisis_5['rsi_val'] > 55 and 'BAJISTA' in analisis_5['rsi_dinamica']):
-                        valid_5m = True
+                    sl_price = max(row_5m['high'], zona_activa['top']) * 1.002
                 
-                if valid_5m:
-                    best_entry_idx = j
-                    entry_found = True
-                    break
-            
-            if entry_found:
-                entry_px = dfs['5m'].loc[best_entry_idx, 'close']
-                entry_time = dfs['5m'].loc[best_entry_idx, 'ts']
-                
-                pnl, reason, exit_ts = self.simular_trade_5m(
-                    {'type': potential_side, 'entry': entry_px}, 
-                    dfs['5m'], 
-                    best_entry_idx
-                )
+                pnl, reason, exit_ts = self.simular_operacion(dfs['5m'], i, side_req, sl_price)
                 
                 self.balance += pnl
-                last_trade_exit_ts = exit_ts
+                last_exit_ts = exit_ts
                 
                 self.historial_trades.append({
-                    'Time': pd.to_datetime(entry_time, unit='ms'),
-                    'Side': potential_side,
-                    'Entry': entry_px,
+                    'Date': pd.to_datetime(curr_ts, unit='ms'),
+                    'Side': side_req,
+                    'Entry': row_5m['close'],
                     'Result': reason,
                     'PnL': round(pnl, 2),
                     'Balance': round(self.balance, 2)
                 })
-
-        print("\n" + "="*60)
-        print(f"📊 REPORTE FINAL V11 (SNIPER CALIBRADO) - {self.pair}")
-        print("="*60)
-        
+                
+        # REPORTE FINAL
         if self.historial_trades:
-            df = pd.DataFrame(self.historial_trades)
-            print(df.to_string())
+            res_df = pd.DataFrame(self.historial_trades)
+            print("\n" + res_df.to_string())
+            print(f"\n💰 BALANCE FINAL: ${self.balance:.2f} (Iniciaste con $1000)")
             
-            total = len(df)
-            wins = len(df[df['PnL'] > 0])
-            losses = len(df[df['PnL'] <= 0])
-            profit_neto = self.balance - 1000.0
-            retorno_pct = (profit_neto / 1000.0) * 100
-            
-            print(f"\n--- ESTADÍSTICAS FINALES ---")
-            print(f"Operaciones: {total}")
-            print(f"✅ Ganadas: {wins}")
-            print(f"❌ Perdidas: {losses}")
-            print(f"💰 Balance Final: ${self.balance:.2f}")
-            print(f"🚀 Retorno Total: {retorno_pct:.2f}%")
-            
-            csv_path = os.path.join(self.cfg.BASE_DIR, 'logs', 'reporte_sniper_v11_final.csv')
-            df.to_csv(csv_path, index=False)
-            print(f"\n💾 Guardado en: {csv_path}")
+            # Guardar CSV
+            try:
+                if not os.path.exists(self.logs_dir): os.makedirs(self.logs_dir)
+                res_df.to_csv(os.path.join(self.logs_dir, 'reporte_sniper_pro.csv'), index=False)
+                print("✅ Reporte guardado en logs/reporte_sniper_pro.csv")
+            except: pass
         else:
-            print("⚠️ No se encontraron operaciones.")
+            print("❄️ No se encontraron operaciones de Alta Probabilidad (El mercado no dio entrada perfecta).")
 
 if __name__ == "__main__":
-    bot = SniperShooterV11()
-    bot.ejecutar_simulacion()
+    sim = SniperProSimulator()
+    sim.ejecutar()

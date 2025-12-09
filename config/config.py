@@ -6,7 +6,7 @@ load_dotenv()
 
 class Config:
     """
-    Configuración Sentinel AI Pro V7.1 (Architecture V3 Multi-Modo + Compatibilidad).
+    Configuración Sentinel AI Pro V7.9 (Real-Time & Trailing Tactical).
     """
     
     # ==========================================
@@ -20,9 +20,9 @@ class Config:
     # Configuración de Red
     REQUEST_TIMEOUT = 20    
     MAX_RETRIES = 3         
-    SYNC_CYCLE_FAST = 1     
+    SYNC_CYCLE_FAST = 1     # [FIX CRÍTICO] Bucle de lectura de precio cada 1 segundo
     SYNC_CYCLE_SLOW = 10    
-    SYNC_CYCLE_SCAN = 300   # [RESTAURADO] Ciclo de Escáner FVG (5 min)
+    SYNC_CYCLE_SCAN = 300   
     
     # ==========================================
     # 2. CONFIGURACIÓN GENERAL
@@ -51,6 +51,11 @@ class Config:
             'tp_logic': 'RUNNER'        
         }
     }
+    
+    # --- CONFIGURACIÓN TRAILING STOP ---
+    TRAILING_ENABLED = True
+    TRAILING_ACTIVATION_TP_IDX = 1  # TP2 (Índice 1)
+    TRAILING_DIST_PCT = 0.015       # 1.5% de distancia de persecución
 
     # ==========================================
     # 4. GESTIÓN DE CAPITAL
@@ -60,24 +65,19 @@ class Config:
     ENABLE_COMPOUND_INTEREST = True  
     
     MAX_DAILY_LOSS_PCT = 0.05   
-    MAX_OPEN_POSITIONS = 2      # [Swing + Intradía]
+    MAX_OPEN_POSITIONS = 2 
 
-    # [COMPATIBILIDAD V6]
-    # Mantenemos esta clase para que OrderManager antiguo no se rompa totalmente
+    # Compatibilidad V6
     class ShooterConfig:
-        # Definimos splits por defecto para evitar crash
         TP_SPLIT = [0.60, 0.40] 
 
     # ==========================================
     # 6. RUTAS DEL SISTEMA
     # ==========================================
     BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    
     LOGS_DIR = os.path.join(BASE_DIR, 'logs')
     DATA_DIR = os.path.join(LOGS_DIR, 'data_lab')      
     BITACORA_DIR = os.path.join(LOGS_DIR, 'bitacoras') 
-    
-    # [FIX] Alias para compatibilidad con SystemLogger V6
     LOG_PATH = BITACORA_DIR
     
     FILE_STATE = os.path.join(BITACORA_DIR, 'bot_state.json')

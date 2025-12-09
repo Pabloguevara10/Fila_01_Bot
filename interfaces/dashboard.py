@@ -1,161 +1,183 @@
 import os
-from colorama import Fore, Style, Back, init
-from datetime import datetime
+import datetime
+from collections import deque
 
-init(autoreset=True)
+try:
+    from rich.console import Console
+    from rich.table import Table
+    from rich.panel import Panel
+    from rich.layout import Layout
+    from rich.text import Text
+    from rich import box
+    RICH_AVAILABLE = True
+except ImportError:
+    # Modo Fallback si Rich no está instalado
+    RICH_AVAILABLE = False
 
 class Dashboard:
+    """
+    DASHBOARD V3.2 (COMMAND CENTER - FIX CRÍTICO)
+    Lógica robusta que maneja la ausencia de datos (NoneType).
+    """
     def __init__(self):
-        self.logs = []
-
-    def add_log(self, msg, level="INFO"):
-        ts = datetime.now().strftime("%H:%M:%S")
-        self.logs.append(f"[{ts}] {msg}")
-        if len(self.logs) > 4: self.logs.pop(0)
-
-    # ... (MANTENER MÉTODOS DE PINTURA IGUAL QUE ANTES: _pintar_rsi, _pintar_stoch, etc.) ...
-    def _pintar_rsi(self, val):
-        val_str = f"{val:.1f}"
-        if val >= 70: return f"{Fore.RED}{Style.BRIGHT}{val_str:^7}{Style.RESET_ALL}"
-        if val <= 30: return f"{Fore.GREEN}{Style.BRIGHT}{val_str:^7}{Style.RESET_ALL}"
-        return f"{val_str:^7}"
+        self.logs = deque(maxlen=4)
+        if RICH_AVAILABLE:
+            self.console = Console()
         
-    def _pintar_stoch(self, val):
-        val_str = f"{val:.1f}"
-        if val >= 80: return f"{Fore.RED}{val_str:^7}{Style.RESET_ALL}"
-        if val <= 20: return f"{Fore.GREEN}{val_str:^7}{Style.RESET_ALL}"
-        return f"{val_str:^7}"
+    def add_log(self, message):
+        ts = datetime.datetime.now().strftime("%H:%M:%S")
+        self.logs.append(f"[{ts}] {message}")
 
-    def _pintar_adx(self, val):
-        val_str = f"{val:.1f}"
-        if val > 25: return f"{Fore.YELLOW}{Style.BRIGHT}{val_str:^7}{Style.RESET_ALL}"
-        return f"{Fore.LIGHTBLACK_EX}{val_str:^7}{Style.RESET_ALL}"
+    def render(self, data_context):
+        if RICH_AVAILABLE:
+            self._render_rich(data_context)
+        else:
+            self._render_basic(data_context)
 
-    def _pintar_pnl(self, val):
-        color = Fore.GREEN if val >= 0 else Fore.RED
-        return f"{color}{val:>8.2f} USDT{Style.RESET_ALL}"
-
-    def _pintar_dist_mid(self, val):
-        color = Fore.GREEN if val >= 0 else Fore.RED
-        return f"{color}{val:^7.2f}{Style.RESET_ALL}"
-
-    def _pintar_dist_lim(self, dist, context):
-        txt = f"{dist:.2f}"
-        if dist < 0:
-            if context == 'UPPER': return f"{Back.RED}{Fore.WHITE}{Style.BRIGHT}{txt:^7}{Style.RESET_ALL}"
-            else: return f"{Back.GREEN}{Fore.WHITE}{Style.BRIGHT}{txt:^7}{Style.RESET_ALL}"
-        return f"{Fore.LIGHTBLACK_EX}{txt:^7}{Style.RESET_ALL}"
-    
-    def _status(self, connected):
-        return f"{Fore.GREEN}● ONLINE{Style.RESET_ALL}" if connected else f"{Fore.RED}● OFFLINE{Style.RESET_ALL}"
-
-    def render(self, price, mtf_data, daily_stats, positions, financials, connections, brain_msg, session_stats):
+    def _render_rich(self, ctx):
         os.system('cls' if os.name == 'nt' else 'clear')
         
-        # HEADER
-        print(f"{Back.BLUE}{Fore.WHITE} 🛡️ SENTINEL AI PRO {Style.RESET_ALL}")
-        print(f" 💵 PRECIO: {Fore.YELLOW}{Style.BRIGHT}{price:.2f}{Style.RESET_ALL} │ BINANCE: {self._status(connections['binance'])} │ TELEGRAM: {self._status(connections['telegram'])}")
+        # 1. HEADER: CONEXIONES Y CUENTA
+        grid_header = Table.grid(expand=True)
+        grid_header.add_column(justify="left", ratio=1)
+        grid_header.add_column(justify="center", ratio=1)
+        grid_header.add_column(justify="right", ratio=1)
         
-        # ESTADÍSTICAS DIARIAS
-        print("-" * 92)
-        d_high = daily_stats.get('curr_high', 0)
-        d_low = daily_stats.get('curr_low', 0)
-        p_high = daily_stats.get('prev_high', 0)
-        p_low = daily_stats.get('prev_low', 0)
-        print(f" 📅 DÍA ACTUAL:  Max {Fore.GREEN}{d_high:.2f}{Style.RESET_ALL} │ Min {Fore.RED}{d_low:.2f}{Style.RESET_ALL}")
-        print(f" ⏪ DÍA PREVIO:  Max {Fore.GREEN}{p_high:.2f}{Style.RESET_ALL} │ Min {Fore.RED}{p_low:.2f}{Style.RESET_ALL}")
+        bin_color = "green" if ctx.get('conn_binance') else "red"
+        tel_color = "green" if ctx.get('conn_telegram') else "red"
+        status_txt = f"[bold]BINANCE:[/bold] [{bin_color}]●[/{bin_color}]  [bold]TELEGRAM:[/bold] [{tel_color}]●[/{tel_color}]"
         
-        # MATRIZ MULTI-TEMPORAL
-        print("-" * 92)
-        if mtf_data:
-            tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d']
-            print(f"{Fore.CYAN} 📊 MATRIZ MULTI-TEMPORAL{Style.RESET_ALL}")
-            
-            header = f" {'IND':<6} │"
-            for tf in tfs: header += f" {tf:^7} │"
-            print(header)
-            print(" " + "─"*6 + "┼" + ("─"*9 + "┼") * 8)
-            
-            row_rsi = f" {'RSI':<6} │"
-            row_stoch = f" {'STOCH':<6} │"
-            row_adx = f" {'ADX':<6} │"
-            row_bbw = f" {'BB_W':<6} │"
-            
-            row_bb_up = f" {'BB_UP':<6} │"
-            row_bb_lo = f" {'BB_LO':<6} │"
-            row_dmid = f" {'D.MID':<6} │"
-            row_dlim = f" {'D.LIM':<6} │"
-            
-            for tf in tfs:
-                d = mtf_data.get(tf, {})
-                close_p = d.get('CLOSE', price)
-                
-                row_rsi += f" {self._pintar_rsi(d.get('RSI', 50))} │"
-                row_stoch += f" {self._pintar_stoch(d.get('STOCH_RSI', 50))} │"
-                row_adx += f" {self._pintar_adx(d.get('ADX', 0))} │"
-                row_bbw += f"{Fore.CYAN}{d.get('BB_WIDTH',0):^7.2f}{Style.RESET_ALL} │"
-                
-                row_bb_up += f"{Fore.LIGHTBLACK_EX}{d.get('BB_UPPER',0):^7.1f}{Style.RESET_ALL} │"
-                row_bb_lo += f"{Fore.LIGHTBLACK_EX}{d.get('BB_LOWER',0):^7.1f}{Style.RESET_ALL} │"
-                
-                mid = d.get('BB_MID', 0)
-                dist_mid = close_p - mid
-                row_dmid += f" {self._pintar_dist_mid(dist_mid)} │"
-                
-                upper = d.get('BB_UPPER', 0)
-                lower = d.get('BB_LOWER', 0)
-                if dist_mid >= 0:
-                    dist_lim = upper - close_p 
-                    row_dlim += f" {self._pintar_dist_lim(dist_lim, 'UPPER')} │"
-                else:
-                    dist_lim = close_p - lower
-                    row_dlim += f" {self._pintar_dist_lim(dist_lim, 'LOWER')} │"
+        price_txt = f"[bold yellow]PRECIO: ${ctx['price']:,.2f}[/bold yellow]"
+        bal_txt = f"[bold green]CAPITAL: ${ctx['balance']:,.2f}[/bold green]"
+        
+        grid_header.add_row(status_txt, price_txt, bal_txt)
+        
+        self.console.print(Panel(grid_header, style="blue", title="🤖 SENTINEL AI PRO - COMMAND CENTER"))
 
-            print(row_rsi)
-            print(row_stoch)
-            print(row_adx)
-            print(row_bbw)
-            print(" " + "─"*6 + "┼" + ("─"*9 + "┼") * 8)
-            print(row_bb_up)
-            print(row_bb_lo)
-            print(row_dmid)
-            print(row_dlim)
+        # 2. GRID DE INDICADORES (1m - 1d)
+        tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d']
+        table_market = Table(title="📊 ESCÁNER MULTI-TIMEFRAME", box=box.SIMPLE, expand=True)
         
-        # TABLA DE POSICIONES
-        print("-" * 92)
-        print(f"{Fore.CYAN} 💎 POSICIONES ACTIVAS ({len(positions)}){Style.RESET_ALL}")
+        table_market.add_column("INDICADOR", style="cyan bold")
+        for tf in tfs: table_market.add_column(tf, justify="center")
         
+        mkt = ctx.get('market_data', {})
+        
+        # Función de recuperación segura
+        def get_safe_metric(tf, metric, fmt, color_logic=None):
+            # Obtiene el diccionario de la TF, si es None, usa un diccionario vacío.
+            tf_data = mkt.get(tf)
+            if tf_data is None: return "-"
+            
+            val = tf_data.get(metric, 0)
+            
+            if color_logic == 'RSI':
+                color = "red" if val > 70 else "green" if val < 30 else "white"
+            elif color_logic == 'MACD':
+                color = "green" if val > 0 else "red"
+            elif color_logic == 'BB_DIST':
+                color = tf_data.get('BB_COLOR', 'white')
+            else:
+                color = 'white'
+            
+            # Formatear el valor
+            if metric == 'VOL':
+                txt = f"{val:,.0f}"
+            elif fmt == 'f':
+                txt = f"{val:.2f}"
+            else:
+                txt = f"{val:.1f}"
+            
+            return f"[{color}]{txt}[/{color}]"
+
+        # Fila RSI
+        row_rsi = ["RSI (14)"]
+        for tf in tfs: row_rsi.append(get_safe_metric(tf, 'RSI', '1f', 'RSI'))
+        table_market.add_row(*row_rsi)
+        
+        # Fila Stoch
+        row_stoch = ["StochRSI"]
+        for tf in tfs: row_stoch.append(get_safe_metric(tf, 'STOCH', '1f'))
+        table_market.add_row(*row_stoch)
+        
+        # Fila MACD
+        row_macd = ["MACD Hist"]
+        for tf in tfs: row_macd.append(get_safe_metric(tf, 'MACD_HIST', '4f', 'MACD'))
+        table_market.add_row(*row_macd)
+        
+        # Fila ADX
+        row_adx = ["ADX"]
+        for tf in tfs: row_adx.append(get_safe_metric(tf, 'ADX', '1f'))
+        table_market.add_row(*row_adx)
+        
+        # Fila VOL
+        row_vol = ["Volume"]
+        for tf in tfs: row_vol.append(get_safe_metric(tf, 'VOL', '0f'))
+        table_market.add_row(*row_vol)
+
+        # Fila Bandas (Distancia $USD)
+        row_bb_dist = ["BB Dist ($)"]
+        for tf in tfs:
+            txt = get_safe_metric(tf, 'BB_DIST_DOLLAR', '2f', 'BB_DIST')
+            row_bb_dist.append(txt)
+        table_market.add_row(*row_bb_dist)
+        
+        # Fila BB Separation ($USD)
+        row_bb_sep = ["BB Sep ($)"]
+        for tf in tfs: row_bb_sep.append(get_safe_metric(tf, 'BB_SEPARATION_DOLLAR', '2f'))
+        table_market.add_row(*row_bb_sep)
+
+        self.console.print(table_market)
+
+        # 3. POSICIONES ACTIVAS
+        # ... (Lógica de posiciones se mantiene)
+        table_pos = Table(title="🛡️ GESTIÓN DE POSICIONES", expand=True, border_style="magenta")
+        table_pos.add_column("ID", width=8)
+        table_pos.add_column("Estrategia")
+        table_pos.add_column("Lado", justify="center")
+        table_pos.add_column("Entrada")
+        table_pos.add_column("Qty", style="yellow") # QTY
+        table_pos.add_column("S/L (Prot)", style="red")
+        table_pos.add_column("B/E (Status)", style="yellow")
+        table_pos.add_column("TPs Alcanzados", style="green")
+        table_pos.add_column("PNL Actual", justify="right")
+
+        positions = ctx.get('positions', {})
         if not positions:
-            print(f"   {Fore.LIGHTBLACK_EX}(Esperando entrada...){Style.RESET_ALL}")
+            table_pos.add_row("-", "SIN POSICIONES", "-", "-", "-", "-", "-", "-", "-")
         else:
-            print(f" {'ID':<8} {'TIPO':<5} {'ENTRADA':<9} {'CANT':<6} {'USDT':<7} {'COMIS':<6} {'PRECIO BE':<9} {'PNL':<12} {'ESTADO'}")
-            for pid, pos in positions.items():
-                d = pos['data']
-                entry_p = d.get('entry_price', 0)
-                qty = d.get('qty', 0)
-                side = d.get('side', 'FLAT')
+            for pid, record in positions.items():
+                d = record['data']
+                curr_pnl = (ctx['price'] - d['entry_price']) * d['qty']
+                if d['side'] == 'SHORT': curr_pnl *= -1
                 
-                val_usdt = d.get('usdt_value', qty * entry_p)
-                comision_est = val_usdt * 0.0005 * 2
+                be_txt = "🔒 ACTIVO" if record.get('be_active') else "INACTIVO"
+                if record.get('trailing_active'): be_txt = "⛓️ TRAILING"
                 
-                be_price = entry_p * (1.001 if side=='LONG' else 0.999)
+                tps_hit = record.get('tp_idx', 0)
+                total_tps = len(d.get('take_profit_plan', []))
+                tp_txt = f"{tps_hit}/{total_tps}"
                 
-                # --- CORRECCIÓN AQUÍ: .get('pnl_actual', 0.0) ---
-                pnl_val = pos.get('pnl_actual', 0.0)
-                
-                print(f" {pid:<8} {side:<5} {entry_p:<9.2f} {qty:<6.2f} {val_usdt:<7.1f} {comision_est:<6.2f} {be_price:<9.2f} {self._pintar_pnl(pnl_val)} {pos['status']}")
+                pnl_color = "green" if curr_pnl >= 0 else "red"
 
-        # FOOTER
-        print("-" * 92)
-        total_ops = session_stats['wins'] + session_stats['losses']
-        win_rate = (session_stats['wins'] / total_ops * 100) if total_ops > 0 else 0
-        pnl_neto = getattr(financials, 'daily_pnl', 0.0)
+                table_pos.add_row(
+                    pid[:8],
+                    d['strategy'],
+                    d['side'],
+                    f"${d['entry_price']:.2f}",
+                    f"{d['qty']:.3f}", # QTY
+                    f"${d.get('sl_price', 0):.2f}",
+                    be_txt,
+                    tp_txt,
+                    f"[{pnl_color}]${curr_pnl:.2f}[/{pnl_color}]"
+                )
+        
+        self.console.print(table_pos)
 
-        print(f" 📈 SESIÓN: Ops: {total_ops} (Gan: {session_stats['wins']} / Per: {session_stats['losses']}) │ WinRate: {win_rate:.1f}%")
-        print(f" 💰 PnL Neto Sesión: {self._pintar_pnl(pnl_neto)}")
-        print("-" * 92)
-        print(f" 🧠 CEREBRO: {brain_msg}")
-        print(f"{Fore.MAGENTA} 📝 ACTIVIDAD RECIENTE:{Style.RESET_ALL}")
-        for l in self.logs:
-            print(f" > {l}")
-        print(f"{Fore.LIGHTBLACK_EX} ℹ️  Sistema operando en modo {financials.cfg.MODE}...{Style.RESET_ALL}")
+
+    def _render_basic(self, ctx):
+        os.system('cls' if os.name == 'nt' else 'clear')
+        print(f"--- SENTINEL AI PRO (MODO BÁSICO) ---")
+        print(f"Precio: {ctx['price']} | Balance: {ctx['balance']}")
+        print(f"Posiciones: {len(ctx['positions'])}")
+        print("Instale 'rich' para ver el dashboard completo.")

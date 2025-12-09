@@ -18,38 +18,32 @@ class SystemLogger:
         self._check_files()
 
     def _check_files(self):
-        if not os.path.exists(self.cfg.LOG_PATH):
-            os.makedirs(self.cfg.LOG_PATH)
+        # CORRECCIÓN: Usar BITACORA_DIR en lugar de LOG_PATH
+        if not os.path.exists(self.cfg.BITACORA_DIR):
+            os.makedirs(self.cfg.BITACORA_DIR)
             
         if not os.path.exists(self.cfg.FILE_ERRORS):
-            # IMPORTANTE: encoding='utf-8' para soportar emojis y caracteres especiales
             with open(self.cfg.FILE_ERRORS, 'w', newline='', encoding='utf-8') as f:
                 csv.writer(f).writerow(['Timestamp', 'Modulo', 'Mensaje'])
                 
         if not os.path.exists(self.cfg.FILE_ACTIVITY):
-            # IMPORTANTE: encoding='utf-8'
             with open(self.cfg.FILE_ACTIVITY, 'w', encoding='utf-8') as f:
                 f.write(f"--- INICIO BITÁCORA: {datetime.now()} ---\n")
 
     def log_error(self, modulo, mensaje):
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         try:
-            # Escritura segura en CSV con UTF-8
             with open(self.cfg.FILE_ERRORS, 'a', newline='', encoding='utf-8') as f:
                 csv.writer(f).writerow([timestamp, modulo, str(mensaje)])
-            
-            # Impresión segura en consola
             print(f"!!! ERROR [{modulo}]: {mensaje}")
         except Exception as e:
-            # Si falla el logueo, imprimimos un fallback simple sin emojis
             print(f"!!! LOGGING ERROR: {e}")
 
     def log_operational(self, modulo, mensaje):
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         entry = f"[{timestamp}] [{modulo.upper()}] {mensaje}\n"
         try:
-            # Escritura segura en archivo de texto con UTF-8
             with open(self.cfg.FILE_ACTIVITY, 'a', encoding='utf-8') as f:
                 f.write(entry)
         except Exception:
-            pass # Si falla el log operativo, no detenemos el bot
+            pass

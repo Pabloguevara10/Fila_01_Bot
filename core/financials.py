@@ -4,7 +4,7 @@ from datetime import datetime
 
 class Financials:
     """
-    MÓDULO FINANCIERO CON INTERÉS COMPUESTO (CORREGIDO FINAL)
+    MÓDULO FINANCIERO V7.3 (CORREGIDO & COMPATIBLE)
     Gestiona el capital de trabajo y registra Ganancias/Pérdidas (PnL).
     """
     def __init__(self, config, api_conn):
@@ -38,7 +38,7 @@ class Financials:
                         self.last_reset_date = hoy
                         self._guardar_billetera()
                     
-                    # Protección contra corrupción: Si por error lee 0, restaurar base.
+                    # Protección contra corrupción
                     if self.virtual_wallet < 10.0:
                         print("⚠️ Capital corrupto detectado. Restaurando base.")
                         self.virtual_wallet = self.cfg.FIXED_CAPITAL_AMOUNT
@@ -48,7 +48,7 @@ class Financials:
                 self.virtual_wallet = self.cfg.FIXED_CAPITAL_AMOUNT
                 self._guardar_billetera()
         else:
-            # Primera vez: Inicializamos con el capital fijo config
+            # Primera vez
             self.virtual_wallet = self.cfg.FIXED_CAPITAL_AMOUNT
             self._guardar_billetera()
 
@@ -65,6 +65,12 @@ class Financials:
         except Exception as e:
             print(f"!!! Error guardando billetera: {e}")
 
+    # --- [CORRECCIÓN CRÍTICA] ---
+    def get_balance_total(self):
+        """Alias de compatibilidad para Main.py"""
+        return self.obtener_capital_total()
+    # ----------------------------
+
     def obtener_capital_total(self):
         """
         Retorna el capital base para cálculos de riesgo.
@@ -78,23 +84,22 @@ class Financials:
             return self.cfg.FIXED_CAPITAL_AMOUNT
             
         # MODO 3: Saldo Real de Binance (Todo el portafolio)
-        return self.conn.get_account_balance()
+        try:
+            return self.conn.get_account_balance()
+        except:
+            return self.virtual_wallet # Fallback seguro
 
     def registrar_pnl(self, pnl_realizado):
         """
         Registra el resultado de una operación cerrada.
         """
-        # 1. Actualizar PnL Diario (Solo informativo/dashboard)
         self.daily_pnl += pnl_realizado
         
-        # 2. Actualizar Billetera Virtual (Interés Compuesto)
         if self.cfg.ENABLE_COMPOUND_INTEREST:
             self.virtual_wallet += pnl_realizado
-            # Protección: Evitar capital negativo o cero
             if self.virtual_wallet < 10.0: 
                 self.virtual_wallet = 10.0 
         
-        # 3. Persistencia Inmediata
         self._guardar_billetera()
 
     def puedo_operar(self):
@@ -105,9 +110,9 @@ class Financials:
             return False, "Capital insuficiente (<10 USDT)"
             
         # Circuit Breaker: Pérdida Diaria Máxima
-        # Si hemos perdido más del X% del capital HOY, paramos.
-        loss_pct = abs(self.daily_pnl) / capital
-        if self.daily_pnl < 0 and loss_pct >= self.cfg.MAX_DAILY_LOSS_PCT:
-            return False, f"⛔ Stop Loss Diario Alcanzado (-{loss_pct*100:.1f}%)"
+        if capital > 0:
+            loss_pct = abs(self.daily_pnl) / capital
+            if self.daily_pnl < 0 and loss_pct >= self.cfg.MAX_DAILY_LOSS_PCT:
+                return False, f"⛔ Stop Loss Diario Alcanzado (-{loss_pct*100:.1f}%)"
             
         return True, "OK"

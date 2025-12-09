@@ -238,15 +238,324 @@
 [2025-12-07 12:42:15] [MAIN] Base de Datos FVG Actualizada.
 [2025-12-07 12:47:15] [MAIN] Base de Datos FVG Actualizada.
 [2025-12-07 12:49:33] [MAIN] Apagado por usuario.
-[2025-12-08 17:21:10] [API] Conectado a Binance (TESTNET)
-[2025-12-08 17:21:10] [GESTOR] Config cuenta: API Secret required for private endpoints
-[2025-12-08 17:21:13] [TELEGRAM] ⚠️ Token no configurado. Bot desactivado.
-[2025-12-08 17:21:13] [MAIN] Sistema Online. Modo: SECURE
-[2025-12-08 17:30:30] [API] Conectado a Binance (TESTNET)
-[2025-12-08 17:30:30] [GESTOR] Config cuenta: API Secret required for private endpoints
-[2025-12-08 17:30:32] [TELEGRAM] ⚠️ Token no configurado. Bot desactivado.
-[2025-12-08 17:30:32] [MAIN] Sistema Online. Modo: SECURE
-[2025-12-08 17:31:12] [API] Conectado a Binance (TESTNET)
-[2025-12-08 17:31:12] [GESTOR] Config cuenta: API Secret required for private endpoints
-[2025-12-08 17:31:14] [TELEGRAM] ⚠️ Token no configurado. Bot desactivado.
-[2025-12-08 17:31:14] [MAIN] Sistema Online. Modo: SECURE
+[2025-12-07 22:44:19] [API] Conectado a Binance (TESTNET)
+[2025-12-07 22:44:21] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-07 22:44:21] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-07 22:44:23] [MAIN] Sistema Iniciado correctamente.
+[2025-12-07 22:44:26] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 22:49:27] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 22:54:28] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 22:59:27] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:04:28] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:09:29] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:14:30] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:19:32] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:24:33] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:29:35] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:34:36] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:39:38] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:44:40] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:49:40] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:54:41] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-07 23:59:42] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:04:44] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:09:46] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:14:46] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:19:46] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:24:47] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:29:49] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:34:50] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:39:51] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:44:53] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:49:55] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:54:57] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 00:59:58] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:04:59] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:10:03] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:15:03] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:20:03] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:25:07] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:30:13] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:35:13] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:40:17] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:45:20] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:50:21] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 01:55:23] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:00:25] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:05:27] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:10:27] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:15:32] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:20:31] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:25:35] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:30:36] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:35:37] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:40:38] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:45:40] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:50:41] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 02:55:43] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:00:52] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:05:53] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:10:55] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:15:56] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:21:02] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:25:10] [API] Conectado a Binance (TESTNET)
+[2025-12-08 03:26:03] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:31:03] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:36:07] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:41:08] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:46:11] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:51:12] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 03:56:13] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:01:13] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:06:15] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:11:14] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:16:17] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:21:18] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:26:17] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:31:20] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:36:19] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:41:25] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:46:25] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:51:28] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 04:56:30] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:01:31] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:06:35] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:11:35] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:16:37] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:21:37] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:26:39] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:31:39] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:36:41] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:41:42] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:46:45] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:51:45] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 05:56:46] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:01:48] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:06:49] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:11:51] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:16:53] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:21:54] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 06:25:04] [MAIN] Apagado por usuario.
+[2025-12-08 09:03:01] [API] Conectado a Binance (TESTNET)
+[2025-12-08 09:05:59] [API] Conectado a Binance (TESTNET)
+[2025-12-08 09:06:02] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-08 09:09:39] [API] Conectado a Binance (TESTNET)
+[2025-12-08 09:09:42] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-08 09:09:42] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 09:09:44] [MAIN] Sistema Iniciado correctamente.
+[2025-12-08 09:13:59] [API] Conectado a Binance (TESTNET)
+[2025-12-08 09:14:03] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-08 09:14:03] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 09:14:04] [MAIN] Sistema Iniciado correctamente.
+[2025-12-08 09:14:06] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:18:26] [MAIN] Apagado por usuario.
+[2025-12-08 09:22:06] [API] Conectado a Binance (TESTNET)
+[2025-12-08 09:22:09] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-08 09:22:09] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 09:22:11] [MAIN] Sistema Iniciado correctamente.
+[2025-12-08 09:22:14] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:27:13] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:32:15] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:37:16] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:42:16] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:47:21] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:52:22] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 09:57:23] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 10:02:23] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 10:07:23] [MAIN] Base de Datos FVG Actualizada.
+[2025-12-08 10:10:37] [MAIN] Apagado por usuario.
+[2025-12-08 16:34:49] [API] Conectado a Binance (TESTNET)
+[2025-12-08 16:34:52] [GESTOR] Calibrado: Qty=1, Price=2
+[2025-12-08 18:00:18] [API] Conectado a Binance (TESTNET)
+[2025-12-08 18:06:37] [API] Conectado a Binance (TESTNET)
+[2025-12-08 18:06:40] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 18:06:41] [MAIN] Sistema Online. Modo: SECURE
+[2025-12-08 18:25:13] [API] Conectado a Binance (TESTNET)
+[2025-12-08 18:25:16] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 18:25:18] [MAIN] Sistema Online. Modo: SECURE
+[2025-12-08 18:27:39] [API] Conectado a Binance (TESTNET)
+[2025-12-08 18:27:43] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 18:27:44] [MAIN] Sistema Online. Modo: SECURE
+[2025-12-08 18:28:19] [GESTOR] Exec 90271251-ceb7-4026-8a1f-47ff1657fc11 (LONG) Q:5.1
+[2025-12-08 18:28:23] [GESTOR] TP Hard: 1.5 @ 203.99
+[2025-12-08 18:28:24] [GESTOR] TP Hard: 2.0 @ 209.76
+[2025-12-08 18:28:25] [GESTOR] TP Hard: 1.5 @ 215.53
+[2025-12-08 18:28:25] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.45
+[2025-12-08 18:28:36] [GESTOR] Exec 53fc7e88-a3ca-4acd-9202-eadcab60b43a (LONG) Q:5.1
+[2025-12-08 18:28:39] [GESTOR] TP Hard: 1.5 @ 203.95
+[2025-12-08 18:28:40] [GESTOR] TP Hard: 2.0 @ 209.73
+[2025-12-08 18:28:41] [GESTOR] TP Hard: 1.5 @ 215.5
+[2025-12-08 18:28:41] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.45
+[2025-12-08 18:28:52] [GESTOR] Exec a03565cf-68db-48e4-a907-f9251e751edf (LONG) Q:5.1
+[2025-12-08 18:28:55] [GESTOR] TP Hard: 1.5 @ 203.99
+[2025-12-08 18:28:56] [GESTOR] TP Hard: 2.0 @ 209.76
+[2025-12-08 18:28:57] [GESTOR] TP Hard: 1.5 @ 215.53
+[2025-12-08 18:28:57] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.45
+[2025-12-08 18:29:07] [GESTOR] Exec e080619e-37be-406b-b549-dc95631f2c42 (LONG) Q:5.1
+[2025-12-08 18:29:11] [GESTOR] TP Hard: 1.5 @ 203.95
+[2025-12-08 18:29:12] [GESTOR] TP Hard: 2.0 @ 209.73
+[2025-12-08 18:29:14] [GESTOR] TP Hard: 1.5 @ 215.5
+[2025-12-08 18:29:14] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.45
+[2025-12-08 18:29:24] [GESTOR] Exec f62a56c2-fb56-4448-b022-7c52c4a48e2e (LONG) Q:5.1
+[2025-12-08 18:29:27] [GESTOR] TP Hard: 1.5 @ 203.99
+[2025-12-08 18:29:28] [GESTOR] TP Hard: 2.0 @ 209.76
+[2025-12-08 18:29:28] [GESTOR] TP Hard: 1.5 @ 215.53
+[2025-12-08 18:29:28] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.47
+[2025-12-08 18:29:39] [GESTOR] Exec 42b7023a-1892-4cab-8e58-de8ab7821b9c (LONG) Q:5.1
+[2025-12-08 18:29:43] [GESTOR] TP Hard: 1.5 @ 203.99
+[2025-12-08 18:29:43] [GESTOR] TP Hard: 2.0 @ 209.76
+[2025-12-08 18:29:44] [GESTOR] TP Hard: 1.5 @ 215.53
+[2025-12-08 18:29:44] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.49
+[2025-12-08 18:29:54] [GESTOR] Exec 58e8c380-9c3b-47ce-b2a1-2cbf0377ec16 (LONG) Q:5.1
+[2025-12-08 18:29:58] [GESTOR] TP Hard: 1.5 @ 203.99
+[2025-12-08 18:29:59] [GESTOR] TP Hard: 2.0 @ 209.76
+[2025-12-08 18:30:00] [GESTOR] TP Hard: 1.5 @ 215.53
+[2025-12-08 18:30:00] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.56
+[2025-12-08 18:30:10] [GESTOR] Exec 5b83125c-dd7a-4aec-a4c2-482c3fe81ea7 (LONG) Q:5.1
+[2025-12-08 18:30:13] [GESTOR] TP Hard: 1.5 @ 204.12
+[2025-12-08 18:30:14] [GESTOR] TP Hard: 2.0 @ 209.9
+[2025-12-08 18:30:15] [GESTOR] TP Hard: 1.5 @ 215.68
+[2025-12-08 18:30:15] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.58
+[2025-12-08 18:30:43] [GESTOR] Exec 5c16212b-fdef-4e39-9904-c3400b2a0613 (LONG) Q:5.1
+[2025-12-08 18:30:45] [GESTOR] TP Hard: 1.5 @ 204.04
+[2025-12-08 18:30:47] [GESTOR] TP Hard: 2.0 @ 209.81
+[2025-12-08 18:30:48] [GESTOR] TP Hard: 1.5 @ 215.59
+[2025-12-08 18:30:48] [MAIN] 🚀 Orden SNIPER (LONG) Enviada @ 192.58
+[2025-12-08 19:38:03] [API] Conectado a Binance (TESTNET)
+[2025-12-08 19:38:03] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 19:38:05] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 19:39:59] [GESTOR] Iniciando secuencia para eac94912-633a-44a0-a147-ea53ee91e113...
+[2025-12-08 19:44:55] [GESTOR] Iniciando secuencia para 01abaf3a-d24c-420f-b8cf-fbf74bd3648d...
+[2025-12-08 19:45:12] [GESTOR] Iniciando secuencia para 0e4f1092-4160-4064-bf50-e8f9bc92fc09...
+[2025-12-08 19:46:21] [GESTOR] Iniciando secuencia para e5c0dd0f-f5ab-4c5a-9171-7eeafa255d6a...
+[2025-12-08 19:46:38] [GESTOR] Iniciando secuencia para e572e412-035b-48a0-8852-d8714f3dcdea...
+[2025-12-08 19:47:30] [GESTOR] Iniciando secuencia para f85a1874-10fd-4031-8006-38b56b77ecda...
+[2025-12-08 19:47:48] [GESTOR] Iniciando secuencia para 6a2a9ae4-0fe8-4346-bc65-525ac3ef8c22...
+[2025-12-08 19:48:05] [GESTOR] Iniciando secuencia para 105f22c6-3c68-417b-bba4-57b6d96306a7...
+[2025-12-08 19:48:24] [GESTOR] Iniciando secuencia para d5b9747b-8bd2-4e78-a467-1163a8cee84a...
+[2025-12-08 19:48:42] [GESTOR] Iniciando secuencia para 2c3c897d-6857-4b60-8bfd-7970634322f6...
+[2025-12-08 19:49:01] [GESTOR] Iniciando secuencia para e79a1ebf-f981-4765-89fb-a9ee787a07be...
+[2025-12-08 19:49:20] [GESTOR] Iniciando secuencia para 3da52cad-bdc7-4f7f-82fd-099bc315e2ed...
+[2025-12-08 19:49:38] [GESTOR] Iniciando secuencia para a59bfce8-065f-4c5a-b113-f2a2023e57b4...
+[2025-12-08 19:49:56] [GESTOR] Iniciando secuencia para e18e281d-c5f5-47ac-9b1e-7942d762f1cb...
+[2025-12-08 19:50:13] [GESTOR] Iniciando secuencia para af490248-5601-426f-889f-deb05d39d8dc...
+[2025-12-08 19:50:30] [GESTOR] Iniciando secuencia para cdcf3f7c-bce8-4402-8388-7f75d2eb1e99...
+[2025-12-08 19:50:48] [GESTOR] Iniciando secuencia para 17c79528-57ee-4303-9cd3-54d9737f34ff...
+[2025-12-08 19:51:07] [GESTOR] Iniciando secuencia para 106e58cd-a472-4fde-8f1c-3be3e1158152...
+[2025-12-08 19:57:28] [GESTOR] Iniciando secuencia para 4d3338db-b304-49f6-aa44-891ff40a66de...
+[2025-12-08 19:57:45] [GESTOR] Iniciando secuencia para f8269cc0-df7d-45be-896b-46e78282158f...
+[2025-12-08 19:58:03] [GESTOR] Iniciando secuencia para a7addbbd-c127-4448-836a-d9f8bb496ed8...
+[2025-12-08 19:58:22] [GESTOR] Iniciando secuencia para fe455562-d1a0-4577-8a1d-b840fbee2406...
+[2025-12-08 20:05:44] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:05:44] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:05:47] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:07:13] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:07:13] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:07:16] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:12:23] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:12:23] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:12:25] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:14:23] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:14:23] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:14:24] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:17:21] [GESTOR] Iniciando secuencia para db384e8a-d808-44b5-95cd-a06e0ec403b5...
+[2025-12-08 20:17:57] [GESTOR] Iniciando secuencia para 370bc3fd-7867-400c-833c-ffe54fa7fa34...
+[2025-12-08 20:24:29] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:24:29] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:24:30] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:24:32] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:24:59] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:25:26] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:25:52] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:26:18] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:26:44] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:27:09] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:27:36] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:28:01] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:28:08] [GESTOR] Iniciando secuencia para d82e17cc-299d-4ac5-99c7-049a150ba93b...
+[2025-12-08 20:28:29] [MAIN] Sincronizando velas históricas y re-evaluando Cerebro...
+[2025-12-08 20:29:10] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:29:10] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:29:12] [MAIN] Sincronizando datos iniciales. Espere...
+[2025-12-08 20:29:19] [MAIN] Sincronización inicial completada. Iniciando bucle de 1s.
+[2025-12-08 20:29:20] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:29:27] [GESTOR] Iniciando secuencia para 83dcb8c0-703d-4c07-92e9-0950ccce10bf...
+[2025-12-08 20:29:48] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:29:55] [GESTOR] Iniciando secuencia para f4400095-c49d-470a-8613-3e5ee70cf1f3...
+[2025-12-08 20:30:17] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:30:23] [GESTOR] Iniciando secuencia para 9115c252-b73b-4b6c-b240-127fce477f46...
+[2025-12-08 20:30:44] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:31:08] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:31:14] [GESTOR] Iniciando secuencia para 40f3c3d8-5860-41cf-aeb7-cf030e532036...
+[2025-12-08 20:31:32] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:31:55] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:32:21] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:32:44] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:33:08] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:33:31] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:33:55] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:34:27] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:34:27] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:34:31] [MAIN] Minando y sincronizando datos históricos iniciales...
+[2025-12-08 20:34:38] [MAIN] Secuencia de ARRANQUE completada. Iniciando bucle de gestión.
+[2025-12-08 20:34:38] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:34:39] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:35:02] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:35:27] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:35:47] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:36:11] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:36:34] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:36:58] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:37:22] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:37:45] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:38:09] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:38:33] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:38:56] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:39:20] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:39:42] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:40:06] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:40:28] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:40:52] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:41:15] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:41:37] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:42:02] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 20:43:27] [API] Conectado a Binance (TESTNET)
+[2025-12-08 20:43:27] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:43:29] [MAIN] Minando y sincronizando datos históricos iniciales (Bloqueante)...
+[2025-12-08 20:57:43] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 20:57:49] [MAIN] Minando y sincronizando datos históricos iniciales (Bloqueante)...
+[2025-12-08 20:57:49] [MAIN] Secuencia de ARRANQUE completada. Iniciando bucle de gestión.
+[2025-12-08 20:57:49] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 20:57:49] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:02:37] [API] Conectado a Binance (TESTNET)
+[2025-12-08 21:02:37] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 21:02:38] [MAIN] Minando y sincronizando datos históricos iniciales (Bloqueante)...
+[2025-12-08 21:02:42] [MAIN] Secuencia de ARRANQUE completada. Iniciando bucle de gestión.
+[2025-12-08 21:02:42] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 21:02:43] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:02:56] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:04:35] [API] Conectado a Binance (TESTNET)
+[2025-12-08 21:04:35] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 21:04:36] [MAIN] Minando y sincronizando datos históricos iniciales (Bloqueante)...
+[2025-12-08 21:04:39] [MAIN] Secuencia de ARRANQUE completada. Iniciando bucle de gestión.
+[2025-12-08 21:04:39] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 21:04:39] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:04:53] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:05:07] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:05:22] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:05:35] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:05:49] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:06:02] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:06:15] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:06:28] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:06:41] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:06:56] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:07:09] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:33:29] [API] Conectado a Binance (TESTNET)
+[2025-12-08 21:33:29] [TELEGRAM] Sistema de escucha iniciado.
+[2025-12-08 21:33:30] [MAIN] Minando y sincronizando datos históricos iniciales (Bloqueante)...
+[2025-12-08 21:33:34] [MAIN] Secuencia de ARRANQUE completada. Iniciando bucle de gestión.
+[2025-12-08 21:33:34] [MAIN] Sistema Online. Protocolo Estricto Activado.
+[2025-12-08 21:33:34] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:33:48] [MAIN] Re-sincronizando velas históricas...
+[2025-12-08 21:34:02] [MAIN] Re-sincronizando velas históricas...

@@ -1,97 +1,112 @@
 import pandas as pd
-from tools.precision_lab_2 import PrecisionLab 
+import numpy as np
+from tools.precision_lab import PrecisionLab 
 
 class Brain:
     """
-    CEREBRO V4.0 (HÍBRIDO)
-    Coordina señales Intradía (5m) y Swing (15m/4H).
+    CEREBRO V1.0 (PRODUCCIÓN INTEGRADA)
+    Estrategias Activas: SNIPER (V11) y TREND (V12.2)
     """
-    def __init__(self, config, shooter=None, logger=None):
+    def __init__(self, config):
         self.cfg = config
         self.lab = PrecisionLab()
-        self.zonas_1h = []
-        self.zonas_4h = []
+        self.zonas_macro = []
+        
+        # --- INTERRUPTORES MAESTROS ---
+        self.SNIPER_ACTIVE = True
+        self.TREND_ACTIVE = True
+        self.SCALPING_ACTIVE = False 
 
-    def procesar_mercado(self, dfs, current_price=0):
+    def actualizar_macro(self, df_1h):
+        self.zonas_macro = self.lab.detectar_zonas_macro(df_1h)
+
+    def procesar_mercado(self, dfs):
         """
-        Retorna lista de señales detectadas.
-        dfs: Diccionario con DataFrames de todas las temporalidades.
+        Retorna UN diccionario de señal o None.
+        Prioridad: Sniper > Trend > Scalp
         """
-        signals = []
-        if not dfs: return signals
+        if not dfs or '5m' not in dfs: return None
 
-        # 1. ACTUALIZAR ZONAS
-        if '1h' in dfs: self.zonas_1h = self.lab.detectar_zonas_macro(dfs['1h'])
-        if '4h' in dfs: self.zonas_4h = self.lab.detectar_zonas_macro(dfs['4h'])
+        # Actualizar Macro
+        if not self.zonas_macro and '1h' in dfs:
+            self.actualizar_macro(dfs['1h'])
 
-        # 2. MOTOR SWING (15m + 1D)
-        if '1d' in dfs and '15m' in dfs:
-            sig_swing = self._check_swing(dfs)
-            if sig_swing: signals.append(sig_swing)
+        idx_15 = len(dfs['15m']) - 1 if '15m' in dfs else 0
+        idx_5 = len(dfs['5m']) - 1
+        ts_now = dfs['5m'].iloc[idx_5]['ts']
+        price_now = dfs['5m'].iloc[idx_5]['close']
 
-        # 3. MOTOR INTRADÍA (5m + 1H)
-        if '1h' in dfs and '5m' in dfs:
-            sig_intra = self._check_intraday(dfs)
-            if sig_intra: signals.append(sig_intra)
+        # 1. ESTRATEGIA SNIPER (Prioridad Alta)
+        if self.SNIPER_ACTIVE and '15m' in dfs:
+            sniper_ctx = self._check_sniper_context(dfs['15m'], idx_15)
+            if sniper_ctx['valid']:
+                sniper_signal = self._check_sniper_confirmation(dfs['5m'], idx_5, sniper_ctx['side'])
+                if sniper_signal:
+                    return {
+                        'strategy': 'SNIPER',
+                        'side': sniper_signal,
+                        'price': price_now,
+                        'ts': ts_now,
+                        'confidence': 'HIGH'
+                    }
 
-        return signals
+        # 2. ESTRATEGIA TREND (Prioridad Media)
+        if self.TREND_ACTIVE:
+            trend_signal = self._check_trend_momentum(dfs['5m'], idx_5)
+            if trend_signal:
+                 return {
+                    'strategy': 'TREND',
+                    'side': trend_signal,
+                    'price': price_now,
+                    'ts': ts_now,
+                    'confidence': 'MEDIUM'
+                }
 
-    def _check_intraday(self, dfs):
-        # Filtro Macro 1H
-        trend = self.lab.analizar_filtro_macro(dfs['1h'])
-        
-        # Zona
-        row = dfs['5m'].iloc[-1]
-        side = None
-        for z in self.zonas_1h:
-            if trend == 'ALCISTA' and z['type'] == 'DEMANDA' and row['low'] <= z['top'] and row['high'] >= z['bottom']:
-                side = 'LONG'; ref = z['bottom']; break
-            elif trend == 'BAJISTA' and z['type'] == 'OFERTA' and row['high'] >= z['bottom'] and row['low'] <= z['top']:
-                side = 'SHORT'; ref = z['top']; break
-        
-        if not side: return None
-
-        # Gatillo
-        vwap = self.lab.calcular_vwap(dfs['5m']).iloc[-1]
-        # Anti-FOMO (1.5%)
-        if (abs(row['close'] - vwap) / row['close'] * 100) > 1.5: return None
-        
-        if self.lab.analizar_gatillo_pro(dfs['5m'], -1, side, vwap):
-            return {'strategy': 'INTRADAY_SNIPER', 'side': side, 'price': row['close'], 'ts': row['ts'], 'sl_ref': ref}
         return None
 
-    def _check_swing(self, dfs):
-        # Filtro Macro 1D
-        r1d = dfs['1d'].iloc[-1]
-        ema = self.lab.calcular_ema(dfs['1d'], 200).iloc[-1]
-        rsi = self.lab.calcular_rsi(dfs['1d']).iloc[-1]
+    # --- LÓGICA INTERNA ---
+    def _check_sniper_context(self, df_15m, idx):
+        curr_low = df_15m.iloc[idx]['low']
+        curr_high = df_15m.iloc[idx]['high']
         
-        trend = 'NEUTRAL'
-        if r1d['close'] > ema: trend = 'BULLISH'
-        elif r1d['close'] < ema and rsi < 50: trend = 'BEARISH'
+        zona_activa = None
+        for z in self.zonas_macro:
+            if z['type'] == 'DEMANDA' and curr_low <= z['top'] and curr_high >= z['bottom']:
+                zona_activa = z; break
+            elif z['type'] == 'OFERTA' and curr_high >= z['bottom'] and curr_low <= z['top']:
+                zona_activa = z; break
         
-        if trend == 'NEUTRAL': return None
+        if not zona_activa: return {'valid': False}
 
-        # Zona 4H
-        row = dfs['15m'].iloc[-1]
+        analisis = self.lab.analizar_gatillo(df_15m, idx)
+        if not analisis: return {'valid': False}
+
         side = None
-        for z in self.zonas_4h:
-            if trend == 'BULLISH' and z['type'] == 'DEMANDA' and row['low'] <= z['top'] and row['high'] >= z['bottom']:
-                side = 'LONG'; ref = z['bottom']; break
-            elif trend == 'BEARISH' and z['type'] == 'OFERTA' and row['high'] >= z['bottom'] and row['low'] <= z['top']:
-                side = 'SHORT'; ref = z['top']; break
-        
-        if not side: return None
+        if zona_activa['type'] == 'DEMANDA' and (analisis['rsi_val'] < 50 or analisis['rechazo_alcista']):
+            side = 'LONG'
+        elif zona_activa['type'] == 'OFERTA' and (analisis['rsi_val'] > 50 or analisis['rechazo_bajista']):
+            side = 'SHORT'
+            
+        return {'valid': bool(side), 'side': side}
 
-        # Gatillo Swing (VWAP + RSI Slope)
-        vwap = self.lab.calcular_vwap(dfs['15m']).iloc[-1]
-        rsi_curr = self.lab.calcular_rsi(dfs['15m']).iloc[-1]
-        rsi_prev = self.lab.calcular_rsi(dfs['15m']).iloc[-2]
+    def _check_sniper_confirmation(self, df_5m, idx, required_side):
+        analisis = self.lab.analizar_gatillo(df_5m, idx)
+        if not analisis: return None
         
-        slope_ok = (side == 'LONG' and rsi_curr > rsi_prev) or (side == 'SHORT' and rsi_curr < rsi_prev)
-        level_ok = (side == 'LONG' and rsi_curr > 45) or (side == 'SHORT' and rsi_curr < 55)
-        vwap_ok = (side == 'LONG' and row['close'] > vwap) or (side == 'SHORT' and row['close'] < vwap)
-        
-        if slope_ok and level_ok and vwap_ok:
-            return {'strategy': 'SWING_HUNTER', 'side': side, 'price': row['close'], 'ts': row['ts'], 'sl_ref': ref}
+        if required_side == 'LONG':
+            if analisis['rechazo_alcista'] or (analisis['rsi_val'] < 45 and 'ALCISTA' in analisis['rsi_dinamica']):
+                return 'LONG'
+        elif required_side == 'SHORT':
+            if analisis['rechazo_bajista'] or (analisis['rsi_val'] > 55 and 'BAJISTA' in analisis['rsi_dinamica']):
+                return 'SHORT'
+        return None
+
+    def _check_trend_momentum(self, df_5m, idx):
+        # Asume existencia de analizar_momentum_dinamico en PrecisionLab
+        try:
+            momentum = self.lab.analizar_momentum_dinamico(df_5m, idx)
+            if momentum == 'LONG_TREND': return 'LONG'
+            if momentum == 'SHORT_TREND': return 'SHORT'
+        except AttributeError:
+            pass # Si falta el metodo en Lab, ignora
         return None

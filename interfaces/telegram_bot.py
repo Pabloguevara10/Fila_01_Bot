@@ -6,8 +6,7 @@ from datetime import datetime
 
 class TelegramBot:
     """
-    Interfaz de Control vía Telegram.
-    Maneja comandos /start, /status, /panic, /balance en segundo plano.
+    Interfaz de Control vía Telegram V7.9 (FIXED)
     """
     def __init__(self, config, shooter, comptroller, order_manager, logger):
         self.cfg = config
@@ -34,12 +33,20 @@ class TelegramBot:
         self.thread = threading.Thread(target=self._polling_loop, daemon=True)
         self.thread.start()
         self.log.log_operational("TELEGRAM", "Sistema de escucha iniciado.")
-        self._send_msg(self.chat_id, "🤖 SENTINEL AI PRO: ONLINE\nSistemas listos. Esperando órdenes.")
+        self.enviar_mensaje("🤖 SENTINEL AI PRO: ONLINE\nSistemas listos. Esperando órdenes.")
 
     def detener(self):
         self.running = False
         if self.thread:
             self.thread.join(timeout=2)
+
+    # [NUEVO] Método de estado para el Dashboard
+    def is_running(self):
+        return self.running and self.thread and self.thread.is_alive()
+
+    # Método público requerido por Main.py
+    def enviar_mensaje(self, text):
+        self._send_msg(self.chat_id, text)
 
     def _send_msg(self, chat_id, text):
         if not self.token or not chat_id: return
@@ -71,7 +78,6 @@ class TelegramBot:
                         text = u["message"]["text"]
                         cid = u["message"]["chat"]["id"]
                         
-                        # Seguridad: Solo responder al ID configurado
                         if str(cid) == str(self.chat_id):
                             self._procesar_comando(text, cid)
             except Exception as e:
@@ -105,37 +111,29 @@ class TelegramBot:
         msg = f"📊 REPORTE DE ESTADO:\nPosiciones Abiertas: {len(pos)}\n"
         for pid, record in pos.items():
             data = record['data']
-            pnl = record.get('pnl_actual', 0.0)
-            msg += f"🔹 {data['side']} {data['mode']} | PnL: ${pnl:.2f}\n"
+            # PNL no disponible directamente en el registro, se reporta solo el estado
+            msg += f"🔹 {data['strategy']} ({data['side']}) @ {data['entry_price']}\n"
         self._send_msg(chat_id, msg)
 
     def _ejecutar_panico(self, chat_id):
-        """Cierra todas las posiciones registradas y cancela órdenes."""
         self._send_msg(chat_id, "🚨 EJECUTANDO PÁNICO... DETENIENDO OPERACIONES.")
-        
         count = 0
-        # Copia estática de claves para evitar error de iteración
         ids_activos = list(self.comp.positions.keys())
         
         for pid in ids_activos:
             if pid in self.comp.positions:
                 record = self.comp.positions[pid]
                 plan = record['data']
-                
-                # Cierre a mercado forzoso
                 close_side = 'SELL' if plan['side'] == 'LONG' else 'BUY'
                 
                 try:
-                    # Usamos conexión directa del Order Manager
                     self.om.conn.place_market_order(close_side, plan['side'], plan['qty'], reduce_only=True)
                 except Exception as e:
                     self.log.log_error("TELEGRAM", f"Fallo cierre {pid}: {e}")
                 
-                # Borrar de memoria inmediatamente
                 del self.comp.positions[pid]
                 count += 1
             
-        self.comp._guardar_estado() # Guardar estado vacío
-        self.om.cancelar_todo() # Borrar SLs y TPs pendientes en Binance
-        
-        self._send_msg(chat_id, f"✅ Pánico completado. {count} posiciones liquidadas y órdenes canceladas.")
+        self.comp._guardar_estado()
+        self.om.cancelar_todo()
+        self._send_msg(chat_id, f"✅ Pánico completado. {count} posiciones cerradas.")

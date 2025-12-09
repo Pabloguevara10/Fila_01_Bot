@@ -1,25 +1,33 @@
 Timestamp,Modulo,Mensaje
-2025-12-06 00:11:36,SUPERVISOR,Error Crítico #1: 'dict' object has no attribute 'empty'
-2025-12-06 00:50:20,SUPERVISOR,Error Crítico #1: 'dict' object has no attribute 'empty'
-2025-12-06 00:50:26,SUPERVISOR,Error Crítico #2: 'dict' object has no attribute 'empty'
-2025-12-06 01:19:56,API_PRICE,"Fallo obteniendo precio: ('Connection aborted.', ConnectionResetError(10054, 'Se ha forzado la interrupción de una conexión existente por el host remoto', None, 10054, None))"
-2025-12-06 01:19:56,SUPERVISOR,Error Crítico #1: Fallo obteniendo precio real.
-2025-12-06 01:20:04,API_NET,"Error Red: ('Connection aborted.', ConnectionResetError(10054, 'Se ha forzado la interrupción de una conexión existente por el host remoto', None, 10054, None))"
-2025-12-06 09:31:28,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
-2025-12-06 09:31:28,SUPERVISOR,Error Crítico #1: Fallo obteniendo precio real.
-2025-12-06 09:31:41,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Max retries exceeded with url: /fapi/v1/ticker/price?symbol=AAVEUSDT (Caused by NameResolutionError(""<urllib3.connection.HTTPSConnection object at 0x000001B8307EFB10>: Failed to resolve 'testnet.binancefuture.com' ([Errno 11001] getaddrinfo failed)""))"
-2025-12-06 09:31:41,SUPERVISOR,Error Crítico #2: Fallo obteniendo precio real.
-2025-12-06 09:31:56,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
-2025-12-06 09:31:56,SUPERVISOR,Error Crítico #3: Fallo obteniendo precio real.
-2025-12-06 09:33:51,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Max retries exceeded with url: /fapi/v1/ticker/price?symbol=AAVEUSDT (Caused by NameResolutionError(""<urllib3.connection.HTTPSConnection object at 0x000001B8307EE990>: Failed to resolve 'testnet.binancefuture.com' ([Errno 11001] getaddrinfo failed)""))"
-2025-12-06 09:33:51,SUPERVISOR,Error Crítico #1: Fallo obteniendo precio real.
-2025-12-06 20:56:29,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
-2025-12-06 20:56:29,SUPERVISOR,Error Crítico #1: Fallo obteniendo precio real.
-2025-12-06 20:56:44,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
-2025-12-06 20:56:44,SUPERVISOR,Error Crítico #2: Fallo obteniendo precio real.
-2025-12-08 17:21:14,SUPERVISOR,"Error #1: 6 columns passed, passed data had 12 columns"
-2025-12-08 17:21:20,SUPERVISOR,"Error #2: 6 columns passed, passed data had 12 columns"
-2025-12-08 17:21:26,SUPERVISOR,"Error #3: 6 columns passed, passed data had 12 columns"
-2025-12-08 17:21:32,SUPERVISOR,"Error #4: 6 columns passed, passed data had 12 columns"
-2025-12-08 17:21:38,SUPERVISOR,"Error #5: 6 columns passed, passed data had 12 columns"
-2025-12-08 17:21:45,SUPERVISOR,"Error #6: 6 columns passed, passed data had 12 columns"
+2025-12-08 20:05:47,MAIN,Fallo precio ticker: 'APIManager' object has no attribute 'get_ticker_price'
+2025-12-08 20:07:16,MAIN,Fallo precio ticker: 'APIManager' object has no attribute 'get_ticker_price'
+2025-12-08 20:12:33,SUPERVISOR,Error #1: 'NoneType' object has no attribute 'get'
+2025-12-08 20:17:22,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:17:58,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:28:09,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:29:28,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:29:56,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:30:24,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:31:14,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
+2025-12-08 20:57:43,API_CLIENT,"Error al iniciar cliente: HTTPSConnectionPool(host='testnet.binance.vision', port=443): Max retries exceeded with url: /api/v3/ping (Caused by NameResolutionError(""<urllib3.connection.HTTPSConnection object at 0x000001EB82A1F380>: Failed to resolve 'testnet.binance.vision' ([Errno 11001] getaddrinfo failed)""))"
+2025-12-08 20:57:49,TELEGRAM,"Fallo envío: HTTPSConnectionPool(host='api.telegram.org', port=443): Max retries exceeded with url: /bot8543480983:AAHhIgNIf3GXoE0SHO58PNE6tfvVB0HNDMM/sendMessage (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001EB82A94550>, 'Connection to api.telegram.org timed out. (connect timeout=5)'))"
+2025-12-08 20:57:49,MAIN,Fallo al obtener precio y calcular indicadores iniciales: Cliente de Binance no inicializado.
+2025-12-08 20:57:49,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
+2025-12-08 20:57:50,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
+2025-12-08 20:57:51,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
+2025-12-08 21:02:45,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:04:43,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:04:57,SUPERVISOR,Error #2: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:05:12,SUPERVISOR,Error #3: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:05:25,SUPERVISOR,Error #4: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:05:39,SUPERVISOR,Error #5: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:05:52,SUPERVISOR,Error #6: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:06:05,SUPERVISOR,Error #7: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:06:17,SUPERVISOR,Error #8: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:06:31,SUPERVISOR,Error #9: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:06:45,SUPERVISOR,Error #10: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:06:58,SUPERVISOR,Error #11: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:07:11,SUPERVISOR,Error #12: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
+2025-12-08 21:33:38,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'analizar_gatillo'
+2025-12-08 21:33:52,SUPERVISOR,Error #2: 'PrecisionLab' object has no attribute 'analizar_gatillo'
+2025-12-08 21:34:05,SUPERVISOR,Error #3: 'PrecisionLab' object has no attribute 'analizar_gatillo'

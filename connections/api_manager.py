@@ -1,139 +1,124 @@
-import requests
 import time
+import requests
 from binance.client import Client
-from binance.exceptions import BinanceAPIException, BinanceRequestException
-from requests.exceptions import RequestException
+from binance.exceptions import BinanceAPIException
+import math
 
 class APIManager:
+    """
+    APIManager V7.9 (Soporte de Precios de Alta Frecuencia)
+    """
     def __init__(self, config, logger):
         self.cfg = config
         self.log = logger
-        self.client = None
-        self.session = requests.Session()
-        self.status = {'binance': False, 'telegram': False}
-        self._conectar_binance()
+        self.client = self._iniciar_cliente()
 
-    def _conectar_binance(self):
+    def _iniciar_cliente(self):
         try:
-            self.client = Client(
-                self.cfg.API_KEY, 
-                self.cfg.API_SECRET, 
-                testnet=(self.cfg.MODE == 'TESTNET')
-            )
-            self.client.ping()
-            self.status['binance'] = True
-            self.log.log_operational("API", f"Conectado a Binance ({self.cfg.MODE})")
+            if self.cfg.MODE == 'TESTNET':
+                client = Client(self.cfg.API_KEY, self.cfg.API_SECRET, tld='com', testnet=True)
+                self.log.log_operational("API", "Conectado a Binance (TESTNET)")
+            else:
+                client = Client(self.cfg.API_KEY, self.cfg.API_SECRET, tld='com')
+                self.log.log_operational("API", "Conectado a Binance (PRODUCCIÓN)")
+            return client
         except Exception as e:
-            self.log.log_error("API_INIT", f"Fallo crítico conectando Binance: {e}")
-            self.status['binance'] = False
+            self.log.log_error("API_CLIENT", f"Error al iniciar cliente: {e}")
+            return None
 
-    def check_heartbeat(self):
+    # --- [FIX] FUNCIÓN CRÍTICA PARA LECTURA DE PRECIO A 1s ---
+    def get_ticker_price(self, symbol):
+        """Obtiene el precio más reciente usando el ticker de futuros."""
+        if not self.client: raise Exception("Cliente de Binance no inicializado.")
+        
         try:
-            self.client.ping() 
-            self.status['binance'] = True
-        except Exception:
-            self.status['binance'] = False
-            if not self.status['binance']: 
-                self._conectar_binance()
-            
-        try:
-            url = f"https://api.telegram.org/bot{self.cfg.TELEGRAM_TOKEN}/getMe"
-            r = self.session.get(url, timeout=2)
-            self.status['telegram'] = r.status_code == 200
-        except: 
-            self.status['telegram'] = False
-            
-        return self.status
-
-    def get_historical_candles(self, symbol, interval, limit=100, start_time=None):
-        try:
-            if start_time:
-                return self.client.futures_klines(
-                    symbol=symbol, interval=interval, startTime=int(start_time), limit=1000
-                )
-            return self.client.futures_klines(symbol=symbol, interval=interval, limit=limit)
-        except (BinanceAPIException, BinanceRequestException) as e:
-            self.log.log_error("API_DATA", f"Error Binance: {e}")
-            return []
-        except RequestException as e:
-            self.log.log_error("API_NET", f"Error Red: {e}")
-            return []
-        except Exception as e:
-            self.log.log_error("API_UNKNOWN", f"Error Desconocido: {e}")
-            return []
-
-    def get_real_price(self):
-        try:
-            ticker = self.client.futures_symbol_ticker(symbol=self.cfg.SYMBOL)
+            # futures_symbol_ticker es más rápido que el klines
+            ticker = self.client.futures_symbol_ticker(symbol=symbol)
             return float(ticker['price'])
         except Exception as e:
             self.log.log_error("API_PRICE", f"Fallo obteniendo precio: {e}")
+            raise e 
+    # -----------------------------------------------------------
+
+    def get_historical_candles(self, symbol, interval, limit):
+        if not self.client: return None
+        try:
+            return self.client.futures_klines(symbol=symbol, interval=interval, limit=limit)
+        except BinanceAPIException as e:
+            self.log.log_error("API_KLINE", f"Error {e.code}: {e.message}")
+            return None
+        except requests.exceptions.RequestException as e:
+            self.log.log_error("API_NET", f"Error Red: {e}")
+            return None
+        except Exception as e:
+            self.log.log_error("API_UNKNOWN", f"Error desconocido: {e}")
             return None
 
     def get_account_balance(self):
-        if self.cfg.MODE == 'SIMULATION': 
-            return self.cfg.FIXED_CAPITAL_AMOUNT
-            
+        if not self.client: return self.cfg.FIXED_CAPITAL_AMOUNT
         try:
-            info = self.client.futures_account_balance()
-            for asset in info:
+            balance = self.client.futures_account_balance()
+            for asset in balance:
                 if asset['asset'] == 'USDT':
                     return float(asset['balance'])
-            return 0.0
         except Exception as e:
-            self.log.log_error("API_BALANCE", f"Error obteniendo saldo: {e}")
-            return 0.0
-
-    # ==========================================
-    # MÉTODOS DE EJECUCIÓN (CORREGIDOS HEDGE MODE)
-    # ==========================================
-    def place_market_order(self, side, position_side, qty, reduce_only=False):
-        """
-        side: 'BUY' o 'SELL'
-        position_side: 'LONG' o 'SHORT'
-        NOTA: En Hedge Mode NO se envía reduceOnly. Binance determina cierre
-        automáticamente si envías la orden contraria sobre el mismo positionSide.
-        """
-        if self.cfg.MODE == 'SIMULATION':
-            return True, {'orderId': 'SIM_ORD', 'avgPrice': 0, 'cumQty': qty}
-
-        try:
-            params = {
-                'symbol': self.cfg.SYMBOL,
-                'side': side,
-                'positionSide': position_side,
-                'type': 'MARKET',
-                'quantity': qty,
-                # 'reduceOnly': reduce_only  <-- ELIMINADO: Causa error en Hedge Mode
-            }
-            order = self.client.futures_create_order(**params)
-            return True, order
-        except BinanceAPIException as e:
-            return False, f"API Error: {e.message}"
-        except Exception as e:
-            return False, f"Net Error: {str(e)}"
-
-    def place_stop_loss(self, side, position_side, stop_price):
-        """
-        Coloca orden STOP_MARKET para cierre de posición.
-        """
-        if self.cfg.MODE == 'SIMULATION': return True, {}
+            self.log.log_error("API_BALANCE", f"Error al obtener balance: {e}")
+        return self.cfg.FIXED_CAPITAL_AMOUNT
         
+    # --- MÉTODOS REQUERIDOS POR ORDER MANAGER ---
+
+    def place_market_order(self, side, pos_side, quantity, reduce_only=False):
+        if not self.client: return False, "Simulación: Orden no colocada"
         try:
             order = self.client.futures_create_order(
                 symbol=self.cfg.SYMBOL,
                 side=side,
-                positionSide=position_side,
-                type='STOP_MARKET',
-                stopPrice=str(stop_price),
-                closePosition=True # Esto funciona correctamente en Hedge Mode
+                positionSide=pos_side,
+                type='MARKET',
+                quantity=quantity,
+                reduceOnly=reduce_only
             )
             return True, order
-        except Exception as e:
-            return False, str(e)
+        except BinanceAPIException as e:
+            self.log.log_error("API_ORDER", f"Fallo Market: {e.message}")
+            return False, e.message
 
+    def place_stop_loss(self, side, pos_side, stop_price):
+        if not self.client: return False, "Simulación: SL no colocado"
+        try:
+            order = self.client.futures_create_order(
+                symbol=self.cfg.SYMBOL,
+                side=side,
+                positionSide=pos_side,
+                type='STOP_MARKET',
+                stopPrice=stop_price,
+                closePosition='true'
+            )
+            return True, order
+        except BinanceAPIException as e:
+            self.log.log_error("API_ORDER", f"Fallo SL: {e.message}")
+            return False, e.message
+
+    def place_limit_order(self, side, pos_side, quantity, price):
+        if not self.client: return False, "Simulación: Limit no colocado"
+        try:
+            order = self.client.futures_create_order(
+                symbol=self.cfg.SYMBOL,
+                side=side,
+                positionSide=pos_side,
+                type='LIMIT',
+                quantity=quantity,
+                price=price,
+                timeInForce='GTC'
+            )
+            return True, order
+        except BinanceAPIException as e:
+            self.log.log_error("API_ORDER", f"Fallo Limit: {e.message}")
+            return False, e.message
+            
     def cancel_all_orders(self):
-        if self.cfg.MODE == 'SIMULATION': return
+        if not self.client: return
         try:
             self.client.futures_cancel_all_open_orders(symbol=self.cfg.SYMBOL)
-        except: pass
+        except Exception as e:
+            self.log.log_error("API_CANCEL", f"Fallo cancelar todo: {e}")

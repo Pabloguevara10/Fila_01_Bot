@@ -1,166 +1,108 @@
-import sys
-import os
 import pandas as pd
-import numpy as np
 import time
+import os
+import sys
+from binance.client import Client
+from binance.enums import HistoricalKlinesType # <--- IMPORTANTE: Necesario para especificar Futures
+from datetime import datetime, timedelta
 
-# Ajuste de path
+# Ajuste de rutas para importación
 current_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.abspath(os.path.join(current_dir, '..'))
 if project_root not in sys.path:
     sys.path.append(project_root)
 
 from config.config import Config
-from connections.api_manager import APIManager
-from logs.system_logger import SystemLogger
 
 class DataMiner:
     def __init__(self):
-        print("⛏️  INICIANDO DATA MINER (Modo Integrado)...")
-        self.cfg = Config()
-        self.log = SystemLogger()
-        self.conn = APIManager(self.cfg, self.log)
+        self.client = Client(Config.API_KEY, Config.API_SECRET)
         
-        if not self.conn.check_heartbeat()['binance']:
-            print("❌ Error DataMiner: Sin conexión a Binance API.")
-            # Nota: Si falla aquí, lanzará excepción en el main
-            raise ConnectionError("Sin conexión a Binance")
+        # --- CORRECCIÓN 1: URL Base limpia (sin /v1) ---
+        if Config.MODE == 'TESTNET':
+            self.client.API_URL = 'https://testnet.binancefuture.com/fapi' 
+            
+        self.symbol = Config.SYMBOL
+        self.data_path = os.path.join(Config.BASE_DIR, 'logs', 'data_lab')
+        if not os.path.exists(self.data_path):
+            os.makedirs(self.data_path)
 
-    def descargar_historia_masiva(self, dias=90):
-        """Descarga 'dias' de historia en velas de 1m."""
-        symbol = self.cfg.SYMBOL
-        interval = '1m'
-        limit_per_req = 1000
+    def descargar_historia_masiva(self, dias=180):
+        print(f"⛏️  MINERO: Iniciando descarga profunda ({dias} días) para {self.symbol}...")
         
-        end_time = int(time.time() * 1000)
-        start_time = end_time - (dias * 24 * 60 * 60 * 1000)
+        interval = Client.KLINE_INTERVAL_1MINUTE
+        start_str = f"{dias} days ago UTC"
         
-        print(f"📡 Descargando {dias} días de historia para {symbol}...")
-        
-        all_klines = []
-        current_start = start_time
-        
-        while True:
-            progress = (current_start - start_time) / (end_time - start_time) * 100
-            sys.stdout.write(f"\r   Progreso: [{progress:.1f}%] Descargando...")
-            sys.stdout.flush()
-            
-            try:
-                klines = self.conn.client.futures_klines(
-                    symbol=symbol, 
-                    interval=interval, 
-                    startTime=current_start,
-                    limit=limit_per_req
-                )
-            except Exception as e:
-                print(f"\n⚠️ Error de red: {e}. Reintentando...")
-                time.sleep(2)
-                continue
-            
-            if not klines: break
-            
-            all_klines.extend(klines)
-            last_close_time = klines[-1][6]
-            current_start = last_close_time + 1
-            
-            if len(klines) < limit_per_req or current_start >= end_time:
-                break
-            time.sleep(0.1)
+        try:
+            # --- CORRECCIÓN 2: Especificar klines_type=FUTURES ---
+            # Esto fuerza a la librería a usar la ruta 'v1/klines' en lugar de 'v3/klines'
+            klines = self.client.get_historical_klines(
+                symbol=self.symbol, 
+                interval=interval, 
+                start_str=start_str, 
+                klines_type=HistoricalKlinesType.FUTURES
+            )
+            print(f"✅ Descarga completada: {len(klines)} velas de 1m recuperadas.")
+            return klines
+        except Exception as e:
+            print(f"❌ Error en descarga: {e}")
+            return []
 
-        print(f"\n✅ Descarga completada. Total velas: {len(all_klines)}")
+    def generar_dataset_maestro(self, klines_raw):
+        if not klines_raw: return
         
-        df = pd.DataFrame(all_klines, columns=[
-            'open_time', 'open', 'high', 'low', 'close', 'volume',
-            'close_time', 'q_vol', 'trades', 'tb_vol', 'tb_q_vol', 'ignore'
+        print("⚙️  Procesando Dataset Maestro...")
+        # Nota: Futures devuelve menos columnas que Spot, ajustamos si es necesario
+        # Estructura típica: [Open Time, Open, High, Low, Close, Volume, Close Time, ...]
+        df = pd.DataFrame(klines_raw, columns=[
+            'ts', 'open', 'high', 'low', 'close', 'vol', 
+            'close_time', 'quote_av', 'trades', 'tb_base_av', 'tb_quote_av', 'ignore'
         ])
         
-        df = df[['open_time', 'open', 'high', 'low', 'close', 'volume']]
-        df.columns = ['ts', 'open', 'high', 'low', 'close', 'volume']
+        # Limpieza y Tipos
+        df = df[['ts', 'open', 'high', 'low', 'close', 'vol']]
+        for col in ['open', 'high', 'low', 'close', 'vol']:
+            df[col] = pd.to_numeric(df[col], errors='coerce')
         
-        cols = ['open', 'high', 'low', 'close', 'volume']
-        df[cols] = df[cols].astype(float)
+        # Guardar Base 1m
+        path_1m = os.path.join(self.data_path, f"history_{self.symbol}_1m.csv")
+        df.to_csv(path_1m, index=False)
+        print(f"💾 Guardado: {path_1m}")
         
-        return df
+        # Resampling para otros Timeframes
+        df['datetime'] = pd.to_datetime(df['ts'], unit='ms')
+        df.set_index('datetime', inplace=True)
+        
+        timeframes = {
+            '5m': '5min',
+            '15m': '15min', 
+            '1h': '1h',
+            '4h': '4h'
+        }
+        
+        for tf_name, rule in timeframes.items():
+            # Lógica de resampleo OHLCV
+            df_res = df.resample(rule).agg({
+                'open': 'first',
+                'high': 'max',
+                'low': 'min',
+                'close': 'last',
+                'vol': 'sum',
+                'ts': 'first'
+            }).dropna()
+            
+            # Recalcular RSI para referencia
+            delta = df_res['close'].diff()
+            gain = (delta.where(delta > 0, 0)).rolling(window=14).mean()
+            loss = (-delta.where(delta < 0, 0)).rolling(window=14).mean()
+            rs = gain / loss
+            df_res['RSI'] = 100 - (100 / (1 + rs))
 
-    def calcular_indicadores(self, df):
-        if df.empty: return df
-        df = df.copy()
-
-        # Indicadores Base para Brain
-        delta = df['close'].diff()
-        gain = (delta.where(delta > 0, 0)).rolling(14).mean()
-        loss = (-delta.where(delta < 0, 0)).rolling(14).mean()
-        rs = gain / loss
-        df['RSI'] = 100 - (100 / (1 + rs))
-
-        min_rsi = df['RSI'].rolling(14).min()
-        max_rsi = df['RSI'].rolling(14).max()
-        denom = (max_rsi - min_rsi).replace(0, 1)
-        df['STOCH_RSI'] = (df['RSI'] - min_rsi) / denom * 100
-        
-        sma = df['close'].rolling(20).mean()
-        std = df['close'].rolling(20).std()
-        df['BB_UPPER'] = sma + (std * 2)
-        df['BB_LOWER'] = sma - (std * 2)
-        df['BB_MID'] = sma
-        
-        df['EMA_200'] = df['close'].ewm(span=200, adjust=False).mean()
-        
-        high_diff = df['high'].diff()
-        low_diff = -df['low'].diff()
-        plus_dm = np.where((high_diff > low_diff) & (high_diff > 0), high_diff, 0.0)
-        minus_dm = np.where((low_diff > high_diff) & (low_diff > 0), low_diff, 0.0)
-        
-        tr = pd.concat([
-            df['high'] - df['low'], 
-            (df['high'] - df['close'].shift(1)).abs(), 
-            (df['low'] - df['close'].shift(1)).abs()
-        ], axis=1).max(axis=1)
-        
-        atr = tr.rolling(14).mean()
-        
-        plus_di = 100 * (pd.Series(plus_dm, index=df.index).rolling(14).mean() / atr)
-        minus_di = 100 * (pd.Series(minus_dm, index=df.index).rolling(14).mean() / atr)
-        
-        sum_di = (plus_di + minus_di).replace(0, 1)
-        dx = (abs(plus_di - minus_di) / sum_di) * 100
-        df['ADX'] = dx.rolling(14).mean()
-        
-        return df.dropna()
-
-    def generar_dataset_maestro(self, df_1m):
-        timeframes = {'5m': '5min', '15m': '15min', '1h': '1h', '4h': '4h'}
-        agg_rules = {'open':'first', 'high':'max', 'low':'min', 'close':'last', 'volume':'sum'}
-        
-        print("\n⚙️  Procesando temporalidades...")
-        
-        df_1m['datetime'] = pd.to_datetime(df_1m['ts'], unit='ms')
-        
-        # 1m
-        print("   -> Calculando 1m...")
-        df_1m_calc = self.calcular_indicadores(df_1m.copy())
-        self._guardar_csv(df_1m_calc, '1m')
-        
-        # MTF
-        for tf, rule in timeframes.items():
-            print(f"   -> Calculando {tf}...")
-            df_res = df_1m.set_index('datetime').resample(rule).agg(agg_rules).dropna().reset_index()
-            df_res['ts'] = df_res['datetime'].astype(np.int64) // 10**6
-            df_calc = self.calcular_indicadores(df_res)
-            self._guardar_csv(df_calc, tf)
-
-    def _guardar_csv(self, df, tf):
-        filename = f"history_{self.cfg.SYMBOL}_{tf}.csv"
-        path = os.path.join(self.cfg.BASE_DIR, 'logs', 'data_lab', filename)
-        os.makedirs(os.path.dirname(path), exist_ok=True)
-        
-        cols_to_save = ['ts', 'open', 'high', 'low', 'close', 'volume', 
-                       'RSI', 'STOCH_RSI', 'BB_UPPER', 'BB_LOWER', 'BB_MID', 'EMA_200', 'ADX']
-        final_cols = [c for c in cols_to_save if c in df.columns]
-        
-        df[final_cols].to_csv(path, index=False)
+            out_path = os.path.join(self.data_path, f"history_{self.symbol}_{tf_name}.csv")
+            df_res.to_csv(out_path)
+            print(f"💾 Resampled & Guardado: {tf_name}")
 
 if __name__ == "__main__":
     miner = DataMiner()
-    data = miner.descargar_historia_masiva(dias=90)
-    miner.generar_dataset_maestro(data)
+    raw = miner.descargar_historia_masiva(dias=180) 
+    miner.generar_dataset_maestro(raw)
