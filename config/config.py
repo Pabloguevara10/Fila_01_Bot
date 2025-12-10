@@ -20,8 +20,9 @@ class Config:
     # Configuración de Red
     REQUEST_TIMEOUT = 20    
     MAX_RETRIES = 3         
-    SYNC_CYCLE_FAST = 1     # [FIX CRÍTICO] Bucle de lectura de precio cada 1 segundo
-    SYNC_CYCLE_SLOW = 10    
+    SYNC_CYCLE_FAST = 1     # [FIX CRÍTICO] Bucle de lectura de precio cada 1 segundo (ALTA FRECUENCIA)
+    SYNC_CYCLE_DASHBOARD = 3 # [OPTIMIZACIÓN] Cálculo de métricas y renderizado de Dashboard cada 3 segundos
+    SYNC_CYCLE_SLOW = 10    # [LÓGICA] Sincronización de velas y procesamiento del Cerebro cada 10 segundos
     SYNC_CYCLE_SCAN = 300   
     
     # ==========================================

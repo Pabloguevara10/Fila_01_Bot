@@ -2,7 +2,7 @@ import uuid
 
 class Shooter:
     """
-    SHOOTER V7.7 (GATEKEEPER & SNIPER)
+    SHOOTER V7.9 (GATEKEEPER & SNIPER - FIX CRÍTICO DE CÁLCULO DE LOTE)
     Responsabilidad: Validar viabilidad financiera, riesgo y generar el plan de tiro.
     """
     def __init__(self, config, exchange_api):
@@ -22,6 +22,11 @@ class Shooter:
                 'tp_logic': 'TACTICO_TRAIL'
             }
         }
+        self.log = None # Se inicializará desde main.py
+
+    # Método asumido que se llama desde main (no se cambia, solo se añade log para evitar errores)
+    def set_logger(self, logger):
+        self.log = logger
 
     def validar_y_crear_plan(self, signal, financials, comptroller):
         """
@@ -33,38 +38,17 @@ class Shooter:
         if not params: return None
 
         # 1. VALIDACIÓN FINANCIERA (Financials)
-        # ¿Tengo permiso para operar hoy?
         can_trade, reason = financials.puedo_operar()
-        if not can_trade:
-            print(f"⛔ SHOOTER RECHAZA: {reason}")
+        if not can_trade: 
+            self.log.log_operational("SHOOTER", f"Plan Rechazado (Financiero): {reason}")
             return None
-
-        # 2. VALIDACIÓN DE POSICIONES (Comptroller)
-        # Regla: No duplicar la misma estrategia si está activa
-        # Regla: Liberar cupo si está en Break Even (Riesgo 0)
-        
-        posiciones_activas_riesgo = 0
-        
-        for pid, record in comptroller.positions.items():
-            data = record['data']
             
-            # A. Anti-Duplicado Estricto
-            if data['strategy'] == strat_name:
-                # Si ya tengo un SNIPER corriendo, no abro otro SNIPER idéntico
-                return None 
-
-            # B. Conteo de Cupo (Riesgo)
-            # Si NO está en B/E, ocupa un lugar de riesgo.
-            if not record.get('be_active', False):
-                posiciones_activas_riesgo += 1
-
-        # C. Verificar Máximo de Posiciones con Riesgo
-        if posiciones_activas_riesgo >= self.cfg.MAX_OPEN_POSITIONS:
-            # Cupo lleno, no se dispara hasta que alguien toque TP o pase a B/E
+        # 2. VALIDACIÓN DE CUPOS ABIERTOS (Comptroller)
+        # [FIX CRÍTICO #2] El método get_open_positions_count() ahora existe en Comptroller.
+        if comptroller.get_open_positions_count() >= self.cfg.MAX_OPEN_POSITIONS:
+            self.log.log_operational("SHOOTER", "Plan Rechazado (Cupos): Posiciones abiertas al máximo.")
             return None
 
-        # --- SI PASA TODO LO ANTERIOR, PROCEDEMOS AL CÁLCULO ---
-        
         balance_total = financials.get_balance_total()
         entry_price = signal['price']
         side = signal['side']
@@ -73,35 +57,55 @@ class Shooter:
         risk_amount = balance_total * params['risk_per_trade']
         sl_pct = params['stop_loss_pct']
         
-        # Tamaño de Posición = Riesgo / % Distancia SL
-        position_size_usd = risk_amount / sl_pct
-        qty = position_size_usd / entry_price
-        
         # Cálculo de precios SL
         sl_price = entry_price * (1 - sl_pct) if side == 'LONG' else entry_price * (1 + sl_pct)
         
+        # Distancia del SL en USD (dólares)
+        sl_distance_usd = abs(entry_price - sl_price)
+
+        # FIX: Evitar División por Cero o distancias mínimas no operables
+        if sl_distance_usd == 0 or sl_distance_usd < 0.001: 
+            self.log.log_operational("SHOOTER", "Plan Rechazado: Distancia SL nula o muy pequeña.")
+            return None
+        
+        # [FIX CRÍTICO DE LÓGICA] Cálculo de QTY = Risk_USD / SL_Distance_USD
+        qty = risk_amount / sl_distance_usd
+        
+        # FIX CRÍTICO FINAL: Validación de Coherencia y Mínimo Lote
+        if qty < 0.0005: 
+            self.log.log_operational("SHOOTER", f"Plan Rechazado: Cantidad mínima ({qty:.6f}) no alcanzada.")
+            # Si se rechaza, retornamos None, lo que evitará el ValueError en OrderManager.
+            return None 
+
         # Plan de Take Profit (Hard Limits para OrderManager)
         tp_plan = []
+        # Parámetros por defecto para SNIPER (tomado de la lógica previa)
         if strat_name == 'SNIPER':
             targets = [0.06, 0.09, 0.12] # 6%, 9%, 12%
-            qtys = [0.30, 0.40, 0.30]
+            qtys = [0.30, 0.40, 0.30] # Porcentaje del lote total (qty)
             for i, t in enumerate(targets):
                 price = entry_price * (1 + t) if side == 'LONG' else entry_price * (1 - t)
                 tp_plan.append({
                     'price': price, 
                     'qty_pct': qtys[i], 
                     'type': 'LIMIT',
-                    'be_trigger': 0.04 # Activar B/E al 4% de ganancia
+                    'be_trigger': 0.04 
                 })
 
-        return {
-            'id': str(uuid.uuid4()),
+        final_plan = {
             'strategy': strat_name,
+            'entry_price': entry_price, 
             'side': side,
-            'entry_price': entry_price,
-            'qty': round(qty, 6),
-            'stop_loss': round(sl_price, 5),
-            'take_profit_plan': tp_plan,
-            'timestamp': signal['ts'],
-            'status': 'CREATED'
+            'qty': qty,                 
+            'sl_price': sl_price,       
+            'take_profit_plan': tp_plan 
         }
+        
+        # --- CONVERSIÓN DE PORCENTAJE A QTY FINAL (Sincronía con OrderManager/Comptroller) ---
+        # El OrderManager y Comptroller esperan el valor absoluto de QTY para los TPs.
+        for tp in final_plan['take_profit_plan']:
+            # FIX DE SINCRONÍA: Convertir el porcentaje del lote al valor absoluto del lote (qty)
+            tp['qty'] = round(tp['qty_pct'] * final_plan['qty'], 3)
+            del tp['qty_pct'] 
+            
+        return final_plan

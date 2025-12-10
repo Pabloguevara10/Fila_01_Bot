@@ -1,33 +1,209 @@
 Timestamp,Modulo,Mensaje
-2025-12-08 20:05:47,MAIN,Fallo precio ticker: 'APIManager' object has no attribute 'get_ticker_price'
-2025-12-08 20:07:16,MAIN,Fallo precio ticker: 'APIManager' object has no attribute 'get_ticker_price'
-2025-12-08 20:12:33,SUPERVISOR,Error #1: 'NoneType' object has no attribute 'get'
-2025-12-08 20:17:22,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:17:58,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:28:09,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:29:28,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:29:56,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:30:24,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:31:14,API_ORDER,Fallo Market: Parameter 'reduceonly' sent when not required.
-2025-12-08 20:57:43,API_CLIENT,"Error al iniciar cliente: HTTPSConnectionPool(host='testnet.binance.vision', port=443): Max retries exceeded with url: /api/v3/ping (Caused by NameResolutionError(""<urllib3.connection.HTTPSConnection object at 0x000001EB82A1F380>: Failed to resolve 'testnet.binance.vision' ([Errno 11001] getaddrinfo failed)""))"
-2025-12-08 20:57:49,TELEGRAM,"Fallo envío: HTTPSConnectionPool(host='api.telegram.org', port=443): Max retries exceeded with url: /bot8543480983:AAHhIgNIf3GXoE0SHO58PNE6tfvVB0HNDMM/sendMessage (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x000001EB82A94550>, 'Connection to api.telegram.org timed out. (connect timeout=5)'))"
-2025-12-08 20:57:49,MAIN,Fallo al obtener precio y calcular indicadores iniciales: Cliente de Binance no inicializado.
-2025-12-08 20:57:49,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
-2025-12-08 20:57:50,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
-2025-12-08 20:57:51,MAIN,Fallo precio ticker: Cliente de Binance no inicializado.
-2025-12-08 21:02:45,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:04:43,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:04:57,SUPERVISOR,Error #2: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:05:12,SUPERVISOR,Error #3: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:05:25,SUPERVISOR,Error #4: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:05:39,SUPERVISOR,Error #5: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:05:52,SUPERVISOR,Error #6: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:06:05,SUPERVISOR,Error #7: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:06:17,SUPERVISOR,Error #8: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:06:31,SUPERVISOR,Error #9: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:06:45,SUPERVISOR,Error #10: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:06:58,SUPERVISOR,Error #11: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:07:11,SUPERVISOR,Error #12: 'PrecisionLab' object has no attribute 'detectar_zonas_macro'
-2025-12-08 21:33:38,SUPERVISOR,Error #1: 'PrecisionLab' object has no attribute 'analizar_gatillo'
-2025-12-08 21:33:52,SUPERVISOR,Error #2: 'PrecisionLab' object has no attribute 'analizar_gatillo'
-2025-12-08 21:34:05,SUPERVISOR,Error #3: 'PrecisionLab' object has no attribute 'analizar_gatillo'
+2025-12-09 13:46:15,API_KLINE,"Error -1102: Mandatory parameter 'starttime' was not sent, was empty/null, or malformed."
+2025-12-09 13:46:15,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 13:51:43,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 15:19:04,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 15:19:19,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 15:19:33,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 15:19:49,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 15:20:04,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 16:12:13,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:13,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:25,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:25,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:36,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:36,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:48,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:12:48,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:13:00,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 16:13:00,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 17:02:36,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:02:50,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:03:04,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:03:19,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:03:34,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:19:24,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:19:39,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:19:55,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:20:10,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 17:38:20,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 17:38:56,SUPERVISOR,Error #1: 'qty'
+2025-12-09 17:39:06,SUPERVISOR,Error #2: 'qty'
+2025-12-09 17:39:17,SUPERVISOR,Error #3: 'qty'
+2025-12-09 17:39:27,SUPERVISOR,Error #4: 'qty'
+2025-12-09 17:39:38,SUPERVISOR,Error #5: 'qty'
+2025-12-09 17:39:49,SUPERVISOR,Error #6: 'qty'
+2025-12-09 17:40:18,SUPERVISOR,Error #7: 'qty'
+2025-12-09 17:40:29,SUPERVISOR,Error #8: 'qty'
+2025-12-09 17:40:58,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 17:43:37,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:43:50,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:44:05,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:44:18,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:44:33,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:44:48,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:45:02,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:45:16,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:45:36,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:45:51,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:46:04,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:46:17,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:46:31,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:46:50,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:47:05,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:47:19,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:47:33,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:47:47,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 17:48:02,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:13:32,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:13:47,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:14:01,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:14:16,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:14:31,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:19:23,API_PRICE,"Fallo obteniendo precio: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 18:19:23,MAIN,"Fallo precio ticker: HTTPSConnectionPool(host='testnet.binancefuture.com', port=443): Read timed out. (read timeout=10)"
+2025-12-09 18:54:28,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:54:42,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:54:57,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:55:11,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:55:26,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:56:00,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:56:14,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:56:28,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:56:43,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:56:57,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:57:11,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:57:46,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:58:01,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:58:15,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:58:30,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 18:58:48,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:07:31,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:07:46,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:07:59,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:08:14,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:08:27,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:08:50,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:09:03,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:09:17,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:11:23,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:11:38,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:11:53,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:12:07,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:12:21,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:12:35,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:12:48,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:13:02,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:13:29,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:13:43,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:13:57,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:14:11,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:14:24,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:14:51,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:15:05,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:15:20,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:15:35,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:15:49,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:16:04,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:16:17,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:16:31,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:26:23,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:26:43,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:28:29,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:28:44,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:28:59,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:29:15,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 19:29:30,OM,Plan de tiro inválido: Faltan precios de entrada/SL.
+2025-12-09 20:22:15,SUPERVISOR,Error #1: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:22:26,SUPERVISOR,Error #2: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:22:37,SUPERVISOR,Error #3: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:22:47,SUPERVISOR,Error #4: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:22:58,SUPERVISOR,Error #5: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:23:09,SUPERVISOR,Error #6: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:26:07,SUPERVISOR,Error #1: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:26:18,SUPERVISOR,Error #2: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:26:28,SUPERVISOR,Error #3: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:26:39,SUPERVISOR,Error #4: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:26:49,SUPERVISOR,Error #5: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:27:08,SUPERVISOR,Error #6: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:27:18,SUPERVISOR,Error #7: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:27:29,SUPERVISOR,Error #8: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:27:39,SUPERVISOR,Error #9: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:27:50,SUPERVISOR,Error #10: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:28:15,SUPERVISOR,Error #11: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:28:26,SUPERVISOR,Error #12: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:28:36,SUPERVISOR,Error #13: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:28:47,SUPERVISOR,Error #14: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:29:29,SUPERVISOR,Error #15: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:29:40,SUPERVISOR,Error #16: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:29:50,SUPERVISOR,Error #17: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:30:25,SUPERVISOR,Error #18: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:30:49,SUPERVISOR,Error #19: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:31:00,SUPERVISOR,Error #20: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:31:11,SUPERVISOR,Error #21: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:31:22,SUPERVISOR,Error #22: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:31:32,SUPERVISOR,Error #23: 'Comptroller' object has no attribute 'get_open_positions_count'
+2025-12-09 20:33:03,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 20:33:46,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:33:46,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:04,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:04,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:23,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:23,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:43,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:34:43,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:01,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:01,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:22,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:22,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:46,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:35:46,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:03,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:03,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:23,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:23,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:41,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:36:41,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:00,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:00,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:37,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:37,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:53,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:37:53,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:11,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:11,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:29,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:29,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:47,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:38:47,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:11,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:11,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:29,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:29,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:46,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:39:46,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:40:05,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:40:05,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:40:22,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:40:22,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:50:12,API_PAG,Fallo la descarga paginada. Retornando data parcial.
+2025-12-09 20:53:43,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:53:43,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:01,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:01,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:20,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:20,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:39,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:39,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:57,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:54:57,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:55:21,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:55:21,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:55:41,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:55:41,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:00,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:00,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:18,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:18,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:38,API_ORDER,Fallo Market: Precision is over the maximum defined for this asset.
+2025-12-09 20:56:38,OM,Fallo ENTRADA: Precision is over the maximum defined for this asset.

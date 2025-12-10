@@ -16,26 +16,32 @@ except ImportError:
 
 class Dashboard:
     """
-    DASHBOARD V3.2 (COMMAND CENTER - FIX CRÍTICO)
-    Lógica robusta que maneja la ausencia de datos (NoneType).
+    DASHBOARD V3.3 (Visualización Optimizada para Operador)
+    Implementa logs de sistema, PnL diario y lógica de color ADX.
     """
     def __init__(self):
-        self.logs = deque(maxlen=4)
+        # [RESPETO] Máximo de 4 líneas para logs del sistema
+        self.logs = deque(maxlen=4) 
         if RICH_AVAILABLE:
             self.console = Console()
         
     def add_log(self, message):
         ts = datetime.datetime.now().strftime("%H:%M:%S")
         self.logs.append(f"[{ts}] {message}")
-
-    def render(self, data_context):
+        # Mostrar el mensaje en consola también para feedback inmediato
         if RICH_AVAILABLE:
-            self._render_rich(data_context)
+            self.console.print(f"[bold blue]LOG[/bold blue]: {self.logs[-1]}", style="dim")
+
+
+    def render(self, ctx):
+        if RICH_AVAILABLE:
+            self._render_rich(ctx)
         else:
-            self._render_basic(data_context)
+            self._render_basic(ctx)
 
     def _render_rich(self, ctx):
-        os.system('cls' if os.name == 'nt' else 'clear')
+        # Limpiar y re-renderizar para el modo Rich
+        os.system('cls' if os.name == 'nt' else 'clear') 
         
         # 1. HEADER: CONEXIONES Y CUENTA
         grid_header = Table.grid(expand=True)
@@ -49,27 +55,36 @@ class Dashboard:
         
         price_txt = f"[bold yellow]PRECIO: ${ctx['price']:,.2f}[/bold yellow]"
         bal_txt = f"[bold green]CAPITAL: ${ctx['balance']:,.2f}[/bold green]"
+
+        # [AJUSTE: PnL Diario]
+        daily_pnl = ctx.get('daily_pnl', 0.0)
+        pnl_color = "green" if daily_pnl >= 0 else "red"
+        pnl_prefix = "+" if daily_pnl >= 0 else ""
+        pnl_txt = f"[bold {pnl_color}]PnL HOY: {pnl_prefix}${daily_pnl:.2f}[/bold {pnl_color}]"
         
-        grid_header.add_row(status_txt, price_txt, bal_txt)
+        grid_header.add_row(status_txt, price_txt, Text.assemble(bal_txt, " | ", pnl_txt))
         
-        self.console.print(Panel(grid_header, style="blue", title="🤖 SENTINEL AI PRO - COMMAND CENTER"))
+        self.console.print(Panel(grid_header, style="blue", title="🤖 SENTINEL AI PRO - COMMAND CENTER", box=box.DOUBLE_EDGE))
 
         # 2. GRID DE INDICADORES (1m - 1d)
         tfs = ['1m', '3m', '5m', '15m', '30m', '1h', '4h', '1d']
-        table_market = Table(title="📊 ESCÁNER MULTI-TIMEFRAME", box=box.SIMPLE, expand=True)
+        
+        # [AJUSTE: BORDES GRUESOS/FINOS] Usamos box.SIMPLE que se adapta bien al diseño de terminal.
+        table_market = Table(title="📊 ESCÁNER MULTI-TIMEFRAME", box=box.SIMPLE, expand=True) 
         
         table_market.add_column("INDICADOR", style="cyan bold")
         for tf in tfs: table_market.add_column(tf, justify="center")
         
         mkt = ctx.get('market_data', {})
         
-        # Función de recuperación segura
+        # Función de recuperación segura y lógica de color
         def get_safe_metric(tf, metric, fmt, color_logic=None):
-            # Obtiene el diccionario de la TF, si es None, usa un diccionario vacío.
             tf_data = mkt.get(tf)
             if tf_data is None: return "-"
             
             val = tf_data.get(metric, 0)
+            
+            color = 'white' # Default color
             
             if color_logic == 'RSI':
                 color = "red" if val > 70 else "green" if val < 30 else "white"
@@ -77,8 +92,12 @@ class Dashboard:
                 color = "green" if val > 0 else "red"
             elif color_logic == 'BB_DIST':
                 color = tf_data.get('BB_COLOR', 'white')
-            else:
-                color = 'white'
+            elif color_logic == 'ADX':
+                # [AJUSTE: Lógica de Color ADX]
+                if val >= 75: color = "red"
+                elif val >= 50: color = "orange3"
+                elif val >= 25: color = "yellow"
+                else: color = "white"
             
             # Formatear el valor
             if metric == 'VOL':
@@ -105,9 +124,9 @@ class Dashboard:
         for tf in tfs: row_macd.append(get_safe_metric(tf, 'MACD_HIST', '4f', 'MACD'))
         table_market.add_row(*row_macd)
         
-        # Fila ADX
+        # Fila ADX (Usa la nueva lógica de color)
         row_adx = ["ADX"]
-        for tf in tfs: row_adx.append(get_safe_metric(tf, 'ADX', '1f'))
+        for tf in tfs: row_adx.append(get_safe_metric(tf, 'ADX', '1f', 'ADX'))
         table_market.add_row(*row_adx)
         
         # Fila VOL
@@ -130,8 +149,7 @@ class Dashboard:
         self.console.print(table_market)
 
         # 3. POSICIONES ACTIVAS
-        # ... (Lógica de posiciones se mantiene)
-        table_pos = Table(title="🛡️ GESTIÓN DE POSICIONES", expand=True, border_style="magenta")
+        table_pos = Table(title="🛡️ GESTIÓN DE POSICIONES", expand=True, box=box.DOUBLE_EDGE, border_style="magenta")
         table_pos.add_column("ID", width=8)
         table_pos.add_column("Estrategia")
         table_pos.add_column("Lado", justify="center")
@@ -174,10 +192,25 @@ class Dashboard:
         
         self.console.print(table_pos)
 
+        # 4. VENTANA DE MENSAJES DEL SISTEMA
+        log_content = Text()
+        for log_line in self.logs:
+            log_content.append(log_line + "\n")
+            
+        self.console.print(Panel(
+            log_content, 
+            title="📜 LOGS DEL SISTEMA (Últimas 4 Líneas)", 
+            border_style="dim", 
+            box=box.SIMPLE
+        ))
+
 
     def _render_basic(self, ctx):
         os.system('cls' if os.name == 'nt' else 'clear')
         print(f"--- SENTINEL AI PRO (MODO BÁSICO) ---")
-        print(f"Precio: {ctx['price']} | Balance: {ctx['balance']}")
+        print(f"Precio: {ctx['price']} | Capital: {ctx['balance']} | PnL Hoy: {ctx.get('daily_pnl', 0.0)}")
         print(f"Posiciones: {len(ctx['positions'])}")
+        print("\n--- Logs ---")
+        for line in self.logs:
+            print(line)
         print("Instale 'rich' para ver el dashboard completo.")

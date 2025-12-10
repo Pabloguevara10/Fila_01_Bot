@@ -6,7 +6,7 @@ import math
 
 class APIManager:
     """
-    APIManager V7.9 (Soporte de Precios de Alta Frecuencia)
+    APIManager V7.10 (Soporte de Precios de Alta Frecuencia + Fix reduceOnly)
     """
     def __init__(self, config, logger):
         self.cfg = config
@@ -26,7 +26,7 @@ class APIManager:
             self.log.log_error("API_CLIENT", f"Error al iniciar cliente: {e}")
             return None
 
-    # --- [FIX] FUNCIÓN CRÍTICA PARA LECTURA DE PRECIO A 1s ---
+    # --- FUNCIÓN CRÍTICA PARA LECTURA DE PRECIO A 1s (CORREGIDO) ---
     def get_ticker_price(self, symbol):
         """Obtiene el precio más reciente usando el ticker de futuros."""
         if not self.client: raise Exception("Cliente de Binance no inicializado.")
@@ -40,10 +40,16 @@ class APIManager:
             raise e 
     # -----------------------------------------------------------
 
-    def get_historical_candles(self, symbol, interval, limit):
+    # --- FUNCIÓN MODIFICADA PARA SOPORTAR DESCARGA MASIVA Y ACTUALIZACIÓN ---
+    def get_historical_candles(self, symbol, interval, limit=None, start_time=None):
         if not self.client: return None
         try:
-            return self.client.futures_klines(symbol=symbol, interval=interval, limit=limit)
+            kwargs = {'symbol': symbol, 'interval': interval}
+            if limit: kwargs['limit'] = limit
+            if start_time is not None: kwargs['startTime'] = start_time
+                
+            return self.client.futures_klines(**kwargs)
+            
         except BinanceAPIException as e:
             self.log.log_error("API_KLINE", f"Error {e.code}: {e.message}")
             return None
@@ -65,19 +71,24 @@ class APIManager:
             self.log.log_error("API_BALANCE", f"Error al obtener balance: {e}")
         return self.cfg.FIXED_CAPITAL_AMOUNT
         
-    # --- MÉTODOS REQUERIDOS POR ORDER MANAGER ---
+    # --- MÉTODOS REQUERIDOS POR ORDER MANAGER (FIX CRÍTICO reduceOnly) ---
 
     def place_market_order(self, side, pos_side, quantity, reduce_only=False):
         if not self.client: return False, "Simulación: Orden no colocada"
+        
         try:
-            order = self.client.futures_create_order(
-                symbol=self.cfg.SYMBOL,
-                side=side,
-                positionSide=pos_side,
-                type='MARKET',
-                quantity=quantity,
-                reduceOnly=reduce_only
-            )
+            kwargs = {
+                'symbol': self.cfg.SYMBOL,
+                'side': side,
+                'positionSide': pos_side,
+                'type': 'MARKET',
+                'quantity': quantity
+            }
+            # FIX CRÍTICO: Solo se incluye reduceOnly si es True
+            if reduce_only:
+                kwargs['reduceOnly'] = True
+                
+            order = self.client.futures_create_order(**kwargs)
             return True, order
         except BinanceAPIException as e:
             self.log.log_error("API_ORDER", f"Fallo Market: {e.message}")

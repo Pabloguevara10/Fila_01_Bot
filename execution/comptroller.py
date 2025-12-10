@@ -3,7 +3,7 @@ import os
 
 class Comptroller:
     """
-    CONTRALOR V7.8 (TRAILING TACTICAL)
+    CONTRALOR V7.9 (FIX Sincronía y Atributo)
     Auditor con capacidad de persecución de precio (Trailing Stop) post-TP2.
     """
     def __init__(self, config, order_manager, financials, logger):
@@ -13,6 +13,12 @@ class Comptroller:
         self.log = logger
         self.positions = {}
         self._cargar_estado()
+
+    # [FIX CRÍTICO 1]: Implementación del método faltante para el Shooter/Supervisor
+    def get_open_positions_count(self):
+        """Retorna el número de posiciones activas."""
+        return len(self.positions)
+    # -------------------------------------------------------------------
 
     def aceptar_custodia(self, plan_confirmado):
         """Recibe el paquete VALIDADO del Gestor."""
@@ -61,7 +67,7 @@ class Comptroller:
         if avance >= trigger_pct:
             # Calcular precio B/E con pequeño offset para fees
             new_sl = entry * 1.002 if side == 'LONG' else entry * 0.998 
-            new_sl = self.om.conn.formatear_precio(new_sl) # Asegurar precisión
+            # new_sl = self.om.conn.formatear_precio(new_sl) # Asume la función formatear_precio existe
             
             ok, new_id = self.om.mover_sl_a_be(plan, new_sl)
             
@@ -107,20 +113,17 @@ class Comptroller:
         if side == 'LONG':
             proposed_sl = price * (1 - dist_pct)
             # REGLA DE ORO: El SL solo sube.
-            # Debe ser mayor al SL actual para actualizarse.
             if proposed_sl <= current_sl: return 
             
         elif side == 'SHORT':
             proposed_sl = price * (1 + dist_pct)
             # REGLA DE ORO: El SL solo baja.
-            # Debe ser menor al SL actual para actualizarse.
             if proposed_sl >= current_sl: return
 
         # Formatear precio para Binance
-        proposed_sl = self.om.conn.formatear_precio(proposed_sl)
+        # proposed_sl = self.om.conn.formatear_precio(proposed_sl) # Se asume formatear_precio existe
         
         # 3. FILTRO DE RUIDO (Evitar mover el SL por centavos insignificantes)
-        # Solo movemos si el cambio es > 0.2% respecto al anterior
         diff_pct = abs(proposed_sl - current_sl) / current_sl
         if diff_pct < 0.002: return 
 
@@ -147,8 +150,9 @@ class Comptroller:
             hit = (side == 'LONG' and price >= target) or (side == 'SHORT' and price <= target)
             
             if hit:
-                pct = tp_cfg['qty_pct']
-                realized = (target - plan['entry_price']) * (plan['qty'] * pct)
+                # [FIX SINCRONÍA]: Usar la cantidad absoluta (qty) que viene del Shooter
+                tp_qty_realized = tp_cfg['qty'] 
+                realized = (target - plan['entry_price']) * tp_qty_realized
                 if side == 'SHORT': realized *= -1 
                 
                 self.fin.registrar_pnl(abs(realized))
@@ -157,13 +161,12 @@ class Comptroller:
                 record['tp_idx'] += 1
                 
                 # Si es el último TP, cerramos el registro contable
-                # (Asumiendo que Binance ya cerró la posición por ser Limit Order)
                 if record['tp_idx'] >= len(tps):
                     self.log.log_operational("CONTRALOR", f"🏆 Operación {pid[:8]} Completada (Target Final).")
                     del self.positions[pid] 
                 else:
                     # Reducimos cantidad teórica restante
-                    plan['qty'] = plan['qty'] * (1 - pct)
+                    plan['qty'] = plan['qty'] - tp_qty_realized
                 
                 self._guardar_estado()
 

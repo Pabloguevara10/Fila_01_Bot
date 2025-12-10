@@ -4,7 +4,7 @@ from datetime import datetime
 
 class Financials:
     """
-    MÓDULO FINANCIERO V7.3 (CORREGIDO & COMPATIBLE)
+    MÓDULO FINANCIERO V7.4 (Ajuste para Dashboard)
     Gestiona el capital de trabajo y registra Ganancias/Pérdidas (PnL).
     """
     def __init__(self, config, api_conn):
@@ -65,11 +65,15 @@ class Financials:
         except Exception as e:
             print(f"!!! Error guardando billetera: {e}")
 
-    # --- [CORRECCIÓN CRÍTICA] ---
+    # --- [MÉTODO NUEVO PARA EL DASHBOARD] ---
+    def get_daily_pnl(self):
+        """Retorna la Ganancia/Pérdida realizada hoy."""
+        return self.daily_pnl
+    # ----------------------------------------
+    
     def get_balance_total(self):
         """Alias de compatibilidad para Main.py"""
         return self.obtener_capital_total()
-    # ----------------------------
 
     def obtener_capital_total(self):
         """

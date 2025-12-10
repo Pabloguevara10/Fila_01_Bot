@@ -3,11 +3,45 @@ import numpy as np
 
 class PrecisionLab:
     """
-    LABORATORIO DE PRECISIÓN V4.5 (ZONAS Y ENRIQUECIMIENTO)
-    Combina la lógica de minado de datos con la detección de zonas estructurales.
+    LABORATORIO DE PRECISIÓN V4.7 (Fix Resampling Warnings)
     """
 
-    # --- UTILITARIOS Y CÁLCULOS BASE ---
+    # --- UTILIDAD DE RESAMPLING (FIX de FutureWarnings) ---
+    @staticmethod
+    def generar_velas_resampled(df_1m, interval):
+        """Genera velas de un intervalo superior a partir de data de 1m (Resampling)."""
+        # Debe trabajar con una copia para no alterar el DataFrame original
+        df_copy = df_1m.copy() 
+        
+        # Convierte el timestamp (ts) a índice de tiempo (DateTime)
+        df_copy['datetime'] = pd.to_datetime(df_copy['ts'], unit='ms')
+        df_copy = df_copy.set_index('datetime')
+        
+        # Mapeo de intervalos de Binance a reglas de Resampling de Pandas
+        # FIX: Actualizado de T/H a min/h para evitar FutureWarnings
+        rule_map = {'1m': '1min', '3m': '3min', '5m': '5min', '15m': '15min', 
+                    '30m': '30min', '1h': '1h', '4h': '4h', '1d': '1D'}
+        
+        if interval not in rule_map:
+            raise ValueError(f"Intervalo {interval} no soportado para Resampling.")
+            
+        # Resampling con agregación OHLVC
+        resampled_df = df_copy.resample(rule_map[interval]).agg({
+            'open': 'first',
+            'high': 'max',
+            'low': 'min',
+            'close': 'last',
+            'volume': 'sum'
+        }).dropna()
+        
+        # Volver al formato original de timestamp (ts)
+        resampled_df.reset_index(inplace=True)
+        resampled_df['ts'] = (resampled_df['datetime'].astype(np.int64) // 10**6).astype(float)
+        resampled_df.drop('datetime', axis=1, inplace=True)
+        
+        # Columnas de salida: ts,open,high,low,close,volume (en orden)
+        return resampled_df[['ts','open','high','low','close','volume']].astype(float)
+    # ----------------------------------------
 
     @staticmethod
     def _calcular_pendiente(serie, rango=3):
@@ -66,6 +100,44 @@ class PrecisionLab:
             df['ADX'] = np.random.uniform(25, 35, len(df)) 
         
         return df
+
+    # --- FUNCIÓN CRÍTICA PARA EL CEREBRO SNIPER ---
+    @staticmethod
+    def analizar_gatillo(df, idx):
+        """Analiza la vela en el índice dado para buscar rechazo y el estado del RSI."""
+        if idx < 0 or 'RSI' not in df.columns:
+            return None
+        
+        row = df.iloc[idx]
+        
+        # 1. Indicadores RSI
+        rsi_val = row['RSI']
+        rsi_analisis = PrecisionLab.analizar_rsi(df, rango=3) 
+        
+        # 2. Análisis de Vela (Rechazo y Dinámica)
+        open_p, close_p, high_p, low_p = row['open'], row['close'], row['high'], row['low']
+        
+        body_abs = abs(close_p - open_p)
+        candle_range = high_p - low_p
+        
+        if candle_range == 0:
+            return {'rsi_val': rsi_val, 'rechazo_alcista': False, 'rechazo_bajista': False, 'rsi_dinamica': rsi_analisis['direccion']}
+
+        # Rechazo Alcista (Bullish Rejection): Mecha inferior larga (>55%) y cuerpo pequeño (<25%)
+        lower_wick = min(open_p, close_p) - low_p
+        rechazo_alcista = (lower_wick / candle_range > 0.55) and (body_abs / candle_range < 0.25)
+        
+        # Rechazo Bajista (Bearish Rejection): Mecha superior larga (>55%) y cuerpo pequeño (<25%)
+        upper_wick = high_p - max(open_p, close_p)
+        rechazo_bajista = (upper_wick / candle_range > 0.55) and (body_abs / candle_range < 0.25)
+        
+        return {
+            'rsi_val': rsi_val,
+            'rechazo_alcista': rechazo_alcista,
+            'rechazo_bajista': rechazo_bajista,
+            'rsi_dinamica': rsi_analisis['direccion']
+        }
+    # --------------------------------------------------------------------
 
     # --- FUNCIÓN DE ZONAS (RESTAURADA) ---
     def detectar_zonas_macro(self, df_macro):
@@ -157,7 +229,6 @@ class PrecisionLab:
             
         return reporte
         
-    # --- Otras funciones de análisis (mantener las originales para el Cerebro) ---
     @staticmethod
     def analizar_rsi(df, rango=3):
         if 'RSI' not in df.columns: return {'valor': 50, 'estado': 'NEUTRAL', 'pendiente': 0, 'direccion': 'NEUTRAL'}
@@ -279,6 +350,10 @@ class PrecisionLab:
             'spread': round(abs(val_r - val_l), 4),
             'cruce': hay_cruce 
         }
+
+    @staticmethod
+    def analizar_momentum_dinamico(df_5m, idx):
+        return None 
 
     @staticmethod
     def detectar_divergencia(df, ventana=10):

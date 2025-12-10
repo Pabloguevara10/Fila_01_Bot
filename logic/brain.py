@@ -27,8 +27,9 @@ class Brain:
         """
         if not dfs or '5m' not in dfs: return None
 
-        # Actualizar Macro
-        if not self.zonas_macro and '1h' in dfs:
+        # [CORRECCIÓN RIESGO 1] Actualizar Macro en cada ciclo lento (10s) 
+        # para garantizar la frescura de las zonas S/R de 1H.
+        if '1h' in dfs:
             self.actualizar_macro(dfs['1h'])
 
         idx_15 = len(dfs['15m']) - 1 if '15m' in dfs else 0
@@ -40,6 +41,7 @@ class Brain:
         if self.SNIPER_ACTIVE and '15m' in dfs:
             sniper_ctx = self._check_sniper_context(dfs['15m'], idx_15)
             if sniper_ctx['valid']:
+                # `analizar_gatillo` ahora existe en PrecisionLab.py
                 sniper_signal = self._check_sniper_confirmation(dfs['5m'], idx_5, sniper_ctx['side'])
                 if sniper_signal:
                     return {
@@ -78,6 +80,7 @@ class Brain:
         
         if not zona_activa: return {'valid': False}
 
+        # [FIX CRÍTICO] La llamada a analizar_gatillo ahora es válida
         analisis = self.lab.analizar_gatillo(df_15m, idx)
         if not analisis: return {'valid': False}
 
@@ -90,6 +93,7 @@ class Brain:
         return {'valid': bool(side), 'side': side}
 
     def _check_sniper_confirmation(self, df_5m, idx, required_side):
+        # [FIX CRÍTICO] La llamada a analizar_gatillo ahora es válida
         analisis = self.lab.analizar_gatillo(df_5m, idx)
         if not analisis: return None
         
